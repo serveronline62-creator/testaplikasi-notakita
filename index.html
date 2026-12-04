@@ -288,11 +288,36 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     </div>
   </div>
 
+  <!-- STATISTIK -->
   <div class="stats-grid">
-    <div class="stat-card"><div class="stat-icon"><i class="fas fa-file-invoice"></i></div><div class="stat-info"><div class="angka" id="statNota">0</div><div class="label">Jumlah Nota</div></div></div>
-    <div class="stat-card"><div class="stat-icon" style="background:#e3eaf9;color:#1f4780;"><i class="fas fa-wallet"></i></div><div class="stat-info"><div class="angka" id="statTotal">Rp 0</div><div class="label">Total Pengeluaran</div></div></div>
-    <div class="stat-card"><div class="stat-icon" style="background:#fff1e0;color:#a1581c;"><i class="fas fa-chart-simple"></i></div><div class="stat-info"><div class="angka" id="statRata">Rp 0</div><div class="label">Rata-rata / Nota</div></div></div>
-    <div class="stat-card"><div class="stat-icon" style="background:#e8f0f9;color:#1a4d7a;"><i class="fas fa-building-columns"></i></div><div class="stat-info"><div class="angka" id="statTransfer">0</div><div class="label">Struk Transfer</div></div></div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f4f0;color:#1c5f4e;"><i class="fas fa-receipt"></i></div>
+      <div class="stat-info">
+        <div class="angka" id="statTotalStruk">0</div>
+        <div class="label">Total Struk &amp; Nota</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e3eaf9;color:#1f4780;"><i class="fas fa-wallet"></i></div>
+      <div class="stat-info">
+        <div class="angka" id="statTotal">Rp 0</div>
+        <div class="label">Total Pengeluaran</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f0f9;color:#1a4d7a;"><i class="fas fa-building-columns"></i></div>
+      <div class="stat-info">
+        <div class="angka" id="statBank">0</div>
+        <div class="label">Jumlah Struk Bank</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff1e0;color:#a1581c;"><i class="fas fa-file-invoice"></i></div>
+      <div class="stat-info">
+        <div class="angka" id="statNotaOnly">0</div>
+        <div class="label">Jumlah Struk Nota</div>
+      </div>
+    </div>
   </div>
 
   <div id="tab-nota" class="panel active">
@@ -324,6 +349,15 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
         <li>Klik <b>JPEG HD Semua</b> untuk unduh semua foto dalam ZIP.</li>
         <li>Urutan otomatis berdasarkan <b>waktu upload</b> (jam:menit:detik).</li>
       </ol>
+      <div style="margin-top:1rem;padding:.8rem 1rem;background:#e8f4f0;border:1px solid #c8e6dc;border-radius:12px;font-size:.82rem;color:#1c5f4e;">
+        <b><i class="fas fa-chart-simple"></i> Statistik:</b>
+        <ul style="margin:.4rem 0 0 1rem;">
+          <li><b>Total Struk &amp; Nota</b> = semua data (bank + nota)</li>
+          <li><b>Total Pengeluaran</b> = jumlah Rp dari semua nota</li>
+          <li><b>Jumlah Struk Bank</b> = nota hasil deteksi transfer bank</li>
+          <li><b>Jumlah Struk Nota</b> = nota biasa (bukan transfer bank)</li>
+        </ul>
+      </div>
     </div>
   </div>
 </main>
@@ -583,7 +617,6 @@ async function downloadFotoOriginal(n){
       if(!res.ok)throw new Error('HTTP '+res.status);
       blob=await res.blob();
     }
-    // Pastikan JPEG; kalau bukan, konversi sekali
     if(blob.type!=='image/jpeg'){
       const dataUrl=await blobToDataURL(blob);
       const img=await loadImg(dataUrl);
@@ -606,7 +639,6 @@ async function downloadFotoHD(n){
   const tglPart=(n.tanggal||'').replace(/-/g,'')||todayStr().replace(/-/g,'');
   const fileName=`NotaHD_${safeName}_${tglPart}.jpg`;
   try{
-    // Sumber: prioritas HD, fallback thumb/fotoUrl
     const src=n.fotoHd||n.fotoUrl;
     let blob;
     if(src.startsWith('data:'))blob=dataURLtoBlob(src);
@@ -616,7 +648,6 @@ async function downloadFotoHD(n){
     const img=await loadImg(dataUrl);
 
     let tw=img.naturalWidth,th=img.naturalHeight;
-    // Upscale jika di bawah target (bilinear smoothing)
     if(Math.max(tw,th)<DOWNLOAD_HD_TARGET){
       const scale=DOWNLOAD_HD_TARGET/Math.max(tw,th);
       tw=Math.round(tw*scale);th=Math.round(th*scale);
@@ -927,7 +958,6 @@ $('inpFotoNota').addEventListener('change',async function(){
   if(!file.type.startsWith('image/')){toast('File harus berupa gambar.',true);return}
   try{
     $('fotoDrop').innerHTML='<span class="loading-spinner"></span> Memproses HD & thumbnail...';
-    // HD version (2400px) + Thumb (600px)
     pendingFotoHD=await compressImage(file,HD_MAX_DIM,HD_QUALITY);
     pendingFotoThumb=await compressImage(file,THUMB_MAX_DIM,THUMB_QUALITY);
     pendingFotoOriginalType=file.type;
@@ -997,7 +1027,6 @@ async function runAutoOCR(){
   const hasItems=formHasItems();
   let applied=false;
 
-  // CASE 1: TRANSFER
   if(detectedTransfer.isTransfer&&detectedTransfer.nominal>0){
     if(!hasItems){
       applyDetectedTransfer(detectedTransfer.nominal,detectedTransfer.bankName,detectedTransfer.fee,true);
@@ -1009,7 +1038,6 @@ async function runAutoOCR(){
     return;
   }
 
-  // CASE 2: NOTA BIASA
   if(!hasItems&&(detectedItems.length>0||detectedTotal>0)){
     if(detectedItems.length>0){applyDetectedItems(detectedItems,true);applied=true}
     else if(detectedTotal>0){applyDetectedTotal(detectedTotal,true);applied=true}
@@ -1187,15 +1215,24 @@ function getFilteredNota(){
     return true;
   });
 }
+
+/* ===== STATISTIK BARU ===== */
 function renderStats(){
-  const jumlah=dataNota.length;
-  const total=dataNota.reduce((s,n)=>s+(Number(n.total)||0),0);
-  const auto=dataNota.filter(n=>n.detectionStatus==='auto').length;
-  $('statNota').textContent=jumlah;
-  $('statTotal').textContent=rupiah(total);
-  $('statRata').textContent=rupiah(jumlah?total/jumlah:0);
-  $('statTransfer').textContent=auto;
+  const totalStruk = dataNota.length;
+  const total = dataNota.reduce((s, n) => s + (Number(n.total) || 0), 0);
+
+  // Struk Bank = nota hasil deteksi transfer bank
+  const bankCount = dataNota.filter(n => n.isTransfer === true).length;
+
+  // Struk Nota = nota biasa (bukan transfer bank)
+  const notaCount = dataNota.filter(n => n.isTransfer !== true).length;
+
+  $('statTotalStruk').textContent = totalStruk;
+  $('statTotal').textContent = rupiah(total);
+  $('statBank').textContent = bankCount;
+  $('statNotaOnly').textContent = notaCount;
 }
+
 function renderNotaGrid(){
   renderedNota=getFilteredNota();
   const grid=$('notaGrid');
@@ -1318,7 +1355,7 @@ $('btnSimpanNota').addEventListener('click',async function(){
     toko,tanggal,catatan,items,subtotal,diskon,pajakPersen:pajakPct,pajak,total,
     fotoHd:pendingFotoHD||'',
     fotoThumb:pendingFotoThumb||'',
-    fotoUrl:pendingFotoHD||'',  // backward compat
+    fotoUrl:pendingFotoHD||'',
     detectedTotal:detectedTotal||0,
     detectionStatus:detectedTotal>0?'auto':'manual',
     isTransfer:!!(detectedTransfer.isTransfer),
@@ -1436,20 +1473,21 @@ $('sortNota').addEventListener('change',()=>{applySort();renderNotaGrid()});
 $('btnDownloadAllJpeg').addEventListener('click',downloadAllJpegHD);
 $('btnExportExcel').addEventListener('click',function(){
   if(renderedNota.length===0){toast('Tidak ada data.',true);return}
-  const rows=[['No','Nama Toko','Tanggal','Jam Upload','Jumlah Item','Subtotal','Diskon','Pajak','Total','Transfer?','Bank','Nominal Transfer','Biaya Admin','Total Terdeteksi OCR','Status','Catatan']];
+  const rows=[['No','Nama Toko','Tanggal','Jam Upload','Jumlah Item','Subtotal','Diskon','Pajak','Total','Jenis','Bank','Nominal Transfer','Biaya Admin','Total Terdeteksi OCR','Status','Catatan']];
   renderedNota.forEach((n,i)=>{
     rows.push([
       i+1,n.toko||'',n.tanggal||'',
       formatDateTimeFull(n.createdAt),
       (n.items||[]).length,
       Number(n.subtotal)||0,Number(n.diskon)||0,Number(n.pajak)||0,Number(n.total)||0,
-      n.isTransfer?'Ya':'Tidak',n.bankName||'',
+      n.isTransfer?'Struk Bank':'Struk Nota',
+      n.bankName||'',
       Number(n.transferNominal)||0,Number(n.transferFee)||0,
       Number(n.detectedTotal)||0,n.detectionStatus||'manual',n.catatan||''
     ]);
   });
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:5},{wch:26},{wch:13},{wch:22},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:10},{wch:12},{wch:16},{wch:14},{wch:18},{wch:12},{wch:28}];
+  ws['!cols']=[{wch:5},{wch:26},{wch:13},{wch:22},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:12},{wch:12},{wch:16},{wch:14},{wch:18},{wch:12},{wch:28}];
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Daftar Nota');
   XLSX.writeFile(wb,'Daftar-Nota-'+todayStr()+'.xlsx');
