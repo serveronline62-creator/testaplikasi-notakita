@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-<title>Nota Kita · OCR + Fee Transfer + JPEG HD</title>
+<title>Nota Kita · OCR + Fee Transfer + JPEG HD + Riwayat</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -76,7 +76,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .btn-logout{background:#fdecea;border:none;color:#c0392b;width:30px;height:30px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .hamburger{display:none;background:none;border:none;font-size:1.4rem;color:#0b2b3d;cursor:pointer;padding:.2rem}
 
-/* READ-ONLY NOTICE */
+/* READ-ONLY BANNER */
 .readonly-banner{background:linear-gradient(135deg,#fff8e5,#fdf2c9);border:1px solid #f0ad4e;border-radius:12px;padding:.65rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#a1581c;display:flex;align-items:center;gap:8px;font-weight:500}
 .readonly-banner i{color:#d68910;font-size:1rem;flex-shrink:0}
 
@@ -94,12 +94,25 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .toolbar input,.toolbar select{padding:.45rem .9rem;border-radius:40px;border:1px solid #d0dbe9;font-size:.82rem;background:#fafcff;outline:none;font-family:inherit}
 #searchNota{flex:1;min-width:140px}
 .date-range-group{display:flex;align-items:center;gap:5px;background:#f0f7f5;border:1px solid #c8e6dc;border-radius:40px;padding:.25rem .7rem;flex-wrap:nowrap}
-.date-range-group i{color:#2a7f6e;font-size:.75rem;flex-shrink:0}
+.date-range-group.cair-mode{background:#e8f4e8;border-color:#a9dfbf}
+.date-range-group i.cal-icon{color:#2a7f6e;font-size:.75rem;flex-shrink:0}
 .date-range-group span{font-size:.72rem;color:#6a7e94;flex-shrink:0;font-weight:600}
 .date-range-group input[type="date"]{border:none;background:transparent;padding:.15rem .2rem;font-size:.76rem;min-width:110px;width:auto;outline:none;color:#0b2b3d;font-family:inherit}
 .date-range-group input[type="date"]:focus{background:#fff;border-radius:6px}
 .date-range-group .btn-clear-date{background:none;border:none;color:#a1581c;cursor:pointer;font-size:.72rem;padding:.15rem .3rem;border-radius:6px;flex-shrink:0}
 .date-range-group .btn-clear-date:hover{background:#fdecea;color:#c0392b}
+
+/* MODE TOGGLE */
+.mode-toggle{background:rgba(42,127,110,.18);border:none;color:#2a7f6e;width:26px;height:26px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;padding:0;flex-shrink:0;transition:.15s}
+.mode-toggle:hover{background:rgba(42,127,110,.3)}
+.mode-toggle.active{background:linear-gradient(135deg,#27ae60,#1e8449);color:#fff;box-shadow:0 2px 8px rgba(39,174,96,.4)}
+.mode-toggle.active:hover{background:linear-gradient(135deg,#1e8449,#196f3d)}
+
+/* CAIRKAN BTN */
+.btn-cairkan{background:linear-gradient(135deg,#27ae60,#1e8449);color:#fff;border:none;border-radius:40px;padding:.35rem .8rem;font-size:.72rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(39,174,96,.35);transition:.15s;flex-shrink:0;font-family:inherit}
+.btn-cairkan:hover{background:linear-gradient(135deg,#1e8449,#196f3d);box-shadow:0 4px 12px rgba(39,174,96,.5);transform:translateY(-1px)}
+.btn-cairkan:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
 .btn{border:none;border-radius:40px;font-weight:600;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.48rem 1rem;transition:.15s;white-space:nowrap;font-family:inherit}
 .btn-primary{background:#1c5f4e;color:#fff;box-shadow:0 4px 10px rgba(28,95,78,.25)}
 .btn-primary:hover{background:#134a3b}
@@ -112,11 +125,13 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
 .nota-card{background:#fff;border-radius:16px;border:1px solid #e9edf4;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:.2s;min-width:0}
 .nota-card:hover{box-shadow:0 10px 26px rgba(0,0,0,.1);transform:translateY(-2px)}
+.nota-card.cair-card{border-color:#a9dfbf;opacity:.95}
 .nota-thumb{height:140px;background:#e8f4f0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;position:relative;flex-shrink:0}
 .nota-thumb img{width:100%;height:100%;object-fit:cover}
 .nota-thumb i{font-size:2.4rem;color:#9bc7bb}
 .auto-badge{position:absolute;top:7px;left:7px;background:rgba(108,52,131,.92);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .transfer-badge{position:absolute;top:7px;right:7px;background:rgba(41,128,185,.95);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cair-badge{position:absolute;bottom:7px;left:7px;background:linear-gradient(135deg,#27ae60,#1e8449);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(39,174,96,.4)}
 .nota-body{padding:.8rem 1rem .9rem;flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 .nota-toko{font-weight:700;color:#0b2b3d;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nota-meta{font-size:.7rem;color:#6a7e94;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -206,6 +221,10 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .transfer-detail-info .t-row.fee{color:#d35400;font-weight:600}
 .transfer-detail-info .t-row.total{border-top:1px dashed #b8d4e8;margin-top:.3rem;padding-top:.35rem;font-size:.95rem;font-weight:700;color:#1a4d7a}
 
+/* Cair status badge */
+.cair-status{background:#e8f4e8;color:#1e8449;padding:.55rem .9rem;border-radius:10px;font-size:.78rem;margin-top:.6rem;border:1px solid #a9dfbf;display:flex;align-items:center;gap:6px;font-weight:500}
+.cair-status i{color:#27ae60;font-size:.9rem}
+
 /* Items */
 .items-head{display:grid;grid-template-columns:1fr 64px 108px 108px 34px;gap:7px;font-size:.64rem;text-transform:uppercase;color:#6a7e94;font-weight:700;margin-top:.8rem;padding:0 3px}
 .item-row{display:grid;grid-template-columns:1fr 64px 108px 108px 34px;gap:7px;align-items:center;margin-top:5px}
@@ -241,6 +260,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#0b2b3d;color:#fff;padding:.65rem 1.2rem;border-radius:40px;font-size:.8rem;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:9000;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:#c0392b}
+.toast.success{background:#27ae60}
 .loading-spinner{display:inline-block;width:14px;height:14px;border:2px solid #e9edf4;border-top:2px solid #1c5f4e;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:99}
@@ -273,6 +293,8 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .btn-hapus-item{grid-area:hapus;justify-self:end;align-self:center;width:28px;height:28px}
   .form-row{grid-template-columns:1fr 1fr}
   .date-range-group{flex-wrap:wrap}
+  .mode-toggle{width:32px;height:32px;font-size:.85rem}
+  .btn-cairkan{padding:.4rem .9rem;font-size:.75rem}
 }
 @media (max-width:640px){
   .main-content{padding:.85rem}
@@ -329,6 +351,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .transfer-detail-info{padding:.5rem .75rem;font-size:.72rem}
   .transfer-detail-info .t-row{font-size:.74rem}
   .transfer-detail-info .t-row.total{font-size:.88rem}
+  .cair-status{font-size:.72rem;padding:.45rem .7rem}
   .ringkasan{padding:.8rem .9rem;border-radius:12px}
   .ringkasan .baris{font-size:.78rem}
   .ringkasan .baris.total{font-size:.98rem}
@@ -373,7 +396,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     <div class="login-brand">
       <i class="fas fa-receipt"></i>
       <h1>Nota Kita</h1>
-      <p>OCR · Fee Transfer · JPEG HD</p>
+      <p>OCR · Fee Transfer · JPEG HD · Riwayat</p>
     </div>
     <form id="loginForm">
       <label for="loginUsername">Username / Email</label>
@@ -397,7 +420,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     <div>
       <h2>Nota Kita</h2>
       <div>
-        <span class="rt-badge">JPEG HD · OCR · Transfer</span>
+        <span class="rt-badge">JPEG HD · OCR · Riwayat</span>
         <span class="role-badge" id="roleBadgeSidebar" style="display:none;">READ ONLY</span>
       </div>
     </div>
@@ -405,6 +428,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   <nav class="sidebar-menu">
     <div class="menu-label">Menu</div>
     <button class="menu-item active" data-tab="tab-nota"><i class="fas fa-file-invoice"></i> Daftar Nota</button>
+    <button class="menu-item" data-tab="tab-riwayat"><i class="fas fa-clock-rotate-left"></i> Riwayat Nota</button>
     <button class="menu-item" data-tab="tab-tentang"><i class="fas fa-circle-info"></i> Panduan</button>
   </nav>
   <div class="sidebar-footer"><div id="syncIndicator"><i class="fas fa-cloud-upload-alt"></i> Tersimpan di Cloud</div></div>
@@ -415,7 +439,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   <div class="top-header">
     <div class="top-header-left">
       <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
-      <div class="page-title"><i class="fas fa-file-invoice"></i> Daftar Nota</div>
+      <div class="page-title" id="pageTitle"><i class="fas fa-file-invoice"></i> Daftar Nota</div>
     </div>
     <div class="user-info">
       <i class="fas fa-user-circle"></i>
@@ -425,66 +449,78 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     </div>
   </div>
 
-  <!-- Read-only banner (shown only for non-admin) -->
+  <!-- Read-only banner -->
   <div class="readonly-banner" id="readonlyBanner" style="display:none;">
     <i class="fas fa-eye"></i>
-    <span>Anda masuk sebagai <b>pengunjung</b>. Hanya dapat melihat dan mengunduh data. Upload, edit, dan hapus hanya untuk admin.</span>
+    <span>Anda masuk sebagai <b>pengunjung</b>. Hanya dapat melihat dan mengunduh data. Upload, edit, hapus, dan cairkan hanya untuk admin.</span>
   </div>
 
+  <!-- STATS -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-icon" style="background:#e8f4f0;color:#1c5f4e;"><i class="fas fa-receipt"></i></div>
+      <div class="stat-icon" style="background:#e8f4f0;color:#1c5f4e;"><i class="fas fa-receipt" id="statIcon1"></i></div>
       <div class="stat-info">
         <div class="angka" id="statTotalStruk">0</div>
-        <div class="label"><i class="fas fa-receipt"></i>Total Struk &amp; Nota</div>
+        <div class="label" data-label="struk"><i class="fas fa-receipt"></i>Total Struk &amp; Nota</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#e3eaf9;color:#1f4780;"><i class="fas fa-wallet"></i></div>
       <div class="stat-info">
         <div class="angka" id="statTotal">Rp 0</div>
-        <div class="label"><i class="fas fa-wallet"></i>Total Pengeluaran</div>
+        <div class="label" data-label="nominal"><i class="fas fa-wallet"></i>Total Pengeluaran</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#e8f0f9;color:#1a4d7a;"><i class="fas fa-building-columns"></i></div>
       <div class="stat-info">
         <div class="angka" id="statBank">0</div>
-        <div class="label"><i class="fas fa-building-columns"></i>Jumlah Struk Bank</div>
+        <div class="label" data-label="bank"><i class="fas fa-building-columns"></i>Jumlah Struk Bank</div>
       </div>
     </div>
     <div class="stat-card">
       <div class="stat-icon" style="background:#fff1e0;color:#a1581c;"><i class="fas fa-file-invoice"></i></div>
       <div class="stat-info">
         <div class="angka" id="statNotaOnly">0</div>
-        <div class="label"><i class="fas fa-file-invoice"></i>Jumlah Struk Nota</div>
+        <div class="label" data-label="nota"><i class="fas fa-file-invoice"></i>Jumlah Struk Nota</div>
       </div>
     </div>
   </div>
 
-  <div id="tab-nota" class="panel active">
-    <div class="toolbar">
-      <input type="text" id="searchNota" placeholder="🔍 Cari nama toko / catatan..." />
-      <input type="month" id="filterBulanNota" title="Filter bulan" />
-      <div class="date-range-group" title="Filter tanggal mulai s/d tanggal akhir">
-        <i class="fas fa-calendar-day"></i>
-        <input type="date" id="filterTglMulai" title="Dari tanggal" />
-        <span>s/d</span>
-        <input type="date" id="filterTglAkhir" title="Sampai tanggal" />
-        <button type="button" class="btn-clear-date" id="btnClearTanggal" title="Hapus filter tanggal"><i class="fas fa-times"></i></button>
-      </div>
-      <select id="sortNota" title="Urutkan">
-        <option value="newest">🕒 Terbaru diunggah</option>
-        <option value="oldest">🕓 Terlama diunggah</option>
-        <option value="date">📅 Tanggal nota</option>
-      </select>
-      <button class="btn btn-excel" id="btnExportExcel"><i class="fas fa-file-excel"></i> Excel</button>
-      <button class="btn btn-zip" id="btnDownloadAllJpeg"><i class="fas fa-file-zipper"></i> JPEG HD Semua</button>
-      <button class="btn btn-primary" id="btnTambahNota"><i class="fas fa-plus"></i> Tambah Nota</button>
+  <!-- SHARED TOOLBAR (muncul di tab-nota & tab-riwayat) -->
+  <div class="toolbar" id="sharedToolbar">
+    <input type="text" id="searchNota" placeholder="🔍 Cari nama toko / catatan..." />
+    <input type="month" id="filterBulanNota" title="Filter bulan" />
+    <div class="date-range-group" id="dateRangeGroup" title="Cari atau Cairkan berdasarkan tanggal">
+      <button type="button" class="mode-toggle" id="btnModeTanggal" title="Klik untuk mode Cairkan"><i class="fas fa-search"></i></button>
+      <i class="fas fa-calendar-day cal-icon"></i>
+      <input type="date" id="filterTglMulai" title="Dari tanggal" />
+      <span>s/d</span>
+      <input type="date" id="filterTglAkhir" title="Sampai tanggal" />
+      <button type="button" class="btn-clear-date" id="btnClearTanggal" title="Reset tanggal"><i class="fas fa-times"></i></button>
+      <button type="button" class="btn-cairkan" id="btnCairkan" style="display:none;"><i class="fas fa-check"></i> Cairkan</button>
     </div>
+    <select id="sortNota" title="Urutkan">
+      <option value="newest">🕒 Terbaru diunggah</option>
+      <option value="oldest">🕓 Terlama diunggah</option>
+      <option value="date">📅 Tanggal nota</option>
+    </select>
+    <button class="btn btn-excel" id="btnExportExcel"><i class="fas fa-file-excel"></i> Excel</button>
+    <button class="btn btn-zip" id="btnDownloadAllJpeg"><i class="fas fa-file-zipper"></i> JPEG HD Semua</button>
+    <button class="btn btn-primary" id="btnTambahNota"><i class="fas fa-plus"></i> Tambah Nota</button>
+  </div>
+
+  <!-- PANEL DAFTAR NOTA -->
+  <div id="tab-nota" class="panel active">
     <div class="nota-grid" id="notaGrid"></div>
   </div>
 
+  <!-- PANEL RIWAYAT -->
+  <div id="tab-riwayat" class="panel">
+    <div class="nota-grid" id="notaGridRiwayat"></div>
+  </div>
+
+  <!-- PANEL PANDUAN -->
   <div id="tab-tentang" class="panel">
     <div style="background:#fff;border-radius:14px;border:1px solid #e9edf4;padding:1.2rem 1.2rem;">
       <h2 style="font-size:1rem;color:#0b2b3d;margin-bottom:.8rem;"><i class="fas fa-circle-info" style="color:#1c5f4e;"></i> Panduan Lengkap</h2>
@@ -497,8 +533,9 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
         <li>Klik <b>JPEG Original</b> untuk unduh byte-asli tanpa re-encode.</li>
         <li>Klik <b>JPEG HD Semua</b> untuk unduh semua foto dalam ZIP.</li>
         <li><b>Filter tanggal</b>: isi "Dari" dan "s/d" untuk melihat nota dalam rentang tanggal tertentu.</li>
-        <li>Urutan otomatis berdasarkan <b>waktu upload</b> (jam:menit:detik).</li>
-        <li>Hanya akun <b>notakita@gmail.com</b> yang dapat <b>upload, edit, dan hapus</b> nota.</li>
+        <li><b>Mode Cairkan</b>: klik tombol 🔍 di tanggal untuk beralih ke mode 💰 cairkan, isi rentang tanggal, klik <b>Cairkan</b> untuk memindahkan nota ke Riwayat.</li>
+        <li><b>Menu Riwayat Nota</b>: menampilkan nota yang sudah dicairkan. Nota aktif tetap di Daftar Nota.</li>
+        <li>Hanya akun <b>notakita@gmail.com</b> yang dapat <b>upload, edit, hapus, dan cairkan</b> nota.</li>
       </ol>
     </div>
   </div>
@@ -619,6 +656,8 @@ let detectedTotal = 0;
 let detectedItems = [];
 let lastOCR = null;
 let detectedTransfer = { isTransfer: false, bankName: '', nominal: 0, fee: 0 };
+let currentTab = 'tab-nota';
+let dateMode = 'search'; // 'search' | 'cair'
 
 const $ = id => document.getElementById(id);
 
@@ -626,13 +665,6 @@ const $ = id => document.getElementById(id);
 function isAdmin(){
   if(!currentUser || !currentUser.email) return false;
   return currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase();
-}
-function requireAdmin(){
-  if(!isAdmin()){
-    toast('Hanya admin yang dapat melakukan aksi ini.', true);
-    return false;
-  }
-  return true;
 }
 
 /* ========== UTIL ========== */
@@ -662,48 +694,31 @@ function getSortValue(n){
 }
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3000)}
+function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.remove('err','success');if(isErr)t.classList.add('err');t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3000)}
+function toastOk(msg){const t=$('toast');t.textContent=msg;t.classList.remove('err');t.classList.add('success','show');clearTimeout(t._timer);t._timer=setTimeout(()=>{t.classList.remove('show','success')},3500)}
 
-/* ========== UI ROLE UPDATE ========== */
+/* ========== UI ROLE ========== */
 function updateUIRole(){
   const admin = isAdmin();
-  // Banner read-only
   const rb = $('readonlyBanner');
   if(rb) rb.style.display = admin ? 'none' : 'flex';
-
-  // Sidebar badge
   const roleBadge = $('roleBadgeSidebar');
   if(roleBadge){
-    if(admin){
-      roleBadge.textContent = 'ADMIN';
-      roleBadge.className = 'role-badge admin';
-      roleBadge.style.display = 'inline-block';
-    } else {
-      roleBadge.textContent = 'READ ONLY';
-      roleBadge.className = 'role-badge';
-      roleBadge.style.display = 'inline-block';
-    }
+    if(admin){roleBadge.textContent='ADMIN';roleBadge.className='role-badge admin';roleBadge.style.display='inline-block'}
+    else{roleBadge.textContent='READ ONLY';roleBadge.className='role-badge';roleBadge.style.display='inline-block'}
   }
-
-  // Header admin badge
   const hb = $('headerAdminBadge');
   if(hb) hb.style.display = admin ? 'inline-flex' : 'none';
-
-  // Tambah Nota button
   const btnAdd = $('btnTambahNota');
-  if(btnAdd) btnAdd.style.display = admin ? 'inline-flex' : 'none';
-
-  // Detail modal edit/hapus
+  if(btnAdd) btnAdd.style.display = (admin && currentTab === 'tab-nota') ? 'inline-flex' : 'none';
   const btnEdit = $('btnDetailEdit');
   const btnHapus = $('btnDetailHapus');
   if(btnEdit) btnEdit.style.display = admin ? 'inline-flex' : 'none';
   if(btnHapus) btnHapus.style.display = admin ? 'inline-flex' : 'none';
-
-  // Foto drop (upload) - disable for non-admin
   const fotoDrop = $('fotoDrop');
   if(fotoDrop){
-    if(admin){ fotoDrop.style.pointerEvents = ''; fotoDrop.style.opacity = '1'; }
-    else { fotoDrop.style.pointerEvents = 'none'; fotoDrop.style.opacity = '.5'; }
+    if(admin){fotoDrop.style.pointerEvents='';fotoDrop.style.opacity='1'}
+    else{fotoDrop.style.pointerEvents='none';fotoDrop.style.opacity='.5'}
   }
 }
 
@@ -1079,7 +1094,7 @@ $('btnTambahItem').addEventListener('click',()=>tambahItemRow());
 $('inpDiskon').addEventListener('input',hitungTotal);
 $('inpPajak').addEventListener('input',hitungTotal);
 
-/* ========== UPLOAD FOTO (ADMIN ONLY) ========== */
+/* ========== UPLOAD FOTO ========== */
 $('fotoDrop').addEventListener('click',function(){
   if(!isAdmin()){ toast('Hanya admin yang dapat mengunggah foto.', true); return; }
   $('inpFotoNota').click();
@@ -1255,7 +1270,9 @@ function showTransferResult(t,applied){
 /* ========== LOAD DATA ========== */
 async function loadNota(){
   if(!currentUser)return;
-  $('notaGrid').innerHTML='<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:.5rem;">Memuat...</div></div>';
+  const grid1=$('notaGrid');const grid2=$('notaGridRiwayat');
+  if(grid1)grid1.innerHTML='<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:.5rem;">Memuat...</div></div>';
+  if(grid2)grid2.innerHTML='<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:.5rem;">Memuat...</div></div>';
   try{
     const snap=await notaRef.get();
     dataNota=[];
@@ -1265,7 +1282,8 @@ async function loadNota(){
     renderAll();
   }catch(err){
     console.error(err);
-    $('notaGrid').innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
+    if(grid1)grid1.innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
+    if(grid2)grid2.innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
     $('syncIndicator').innerHTML='<i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Offline';
   }
 }
@@ -1283,6 +1301,12 @@ function getFilteredNota(){
   const tglMulai=$('filterTglMulai')?$('filterTglMulai').value:'';
   const tglAkhir=$('filterTglAkhir')?$('filterTglAkhir').value:'';
   return dataNota.filter(n=>{
+    // FILTER BY TAB: aktif vs riwayat
+    if(currentTab === 'tab-riwayat'){
+      if(n.isCair !== true) return false;
+    } else {
+      if(n.isCair === true) return false;
+    }
     if(q){const hay=((n.toko||'')+' '+(n.catatan||'')).toLowerCase();if(!hay.includes(q))return false}
     if(bln&&!(n.tanggal||'').startsWith(bln))return false;
     const tg=n.tanggal||'';
@@ -1293,21 +1317,38 @@ function getFilteredNota(){
   });
 }
 function renderStats(){
-  const totalStruk=dataNota.length;
-  const total=dataNota.reduce((s,n)=>s+(Number(n.total)||0),0);
-  const bankCount=dataNota.filter(n=>n.isTransfer===true).length;
-  const notaCount=dataNota.filter(n=>n.isTransfer!==true).length;
-  $('statTotalStruk').textContent=totalStruk;
-  $('statTotal').textContent=rupiah(total);
-  $('statBank').textContent=bankCount;
-  $('statNotaOnly').textContent=notaCount;
+  const isRiwayat = currentTab === 'tab-riwayat';
+  const source = isRiwayat
+    ? dataNota.filter(n => n.isCair === true)
+    : dataNota.filter(n => n.isCair !== true);
+
+  const totalStruk = source.length;
+  const total = source.reduce((s, n) => s + (Number(n.total) || 0), 0);
+  const bankCount = source.filter(n => n.isTransfer === true).length;
+  const notaCount = source.filter(n => n.isTransfer !== true).length;
+
+  $('statTotalStruk').textContent = totalStruk;
+  $('statTotal').textContent = rupiah(total);
+  $('statBank').textContent = bankCount;
+  $('statNotaOnly').textContent = notaCount;
+
+  const lblStruk = document.querySelector('[data-label="struk"]');
+  const lblNominal = document.querySelector('[data-label="nominal"]');
+  if(lblStruk) lblStruk.innerHTML = isRiwayat
+    ? '<i class="fas fa-clock-rotate-left"></i>Total Riwayat'
+    : '<i class="fas fa-receipt"></i>Total Struk &amp; Nota';
+  if(lblNominal) lblNominal.innerHTML = isRiwayat
+    ? '<i class="fas fa-money-bill-wave"></i>Total Tercairkan'
+    : '<i class="fas fa-wallet"></i>Total Pengeluaran';
 }
 function renderNotaGrid(){
   renderedNota=getFilteredNota();
-  const grid=$('notaGrid');
+  const isRiwayat = currentTab === 'tab-riwayat';
+  const grid = $(isRiwayat ? 'notaGridRiwayat' : 'notaGrid');
   const admin = isAdmin();
+  if(!grid) return;
   if(renderedNota.length===0){
-    grid.innerHTML=`<div class="empty-state"><i class="fas fa-receipt"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota</div><div style="font-size:.82rem;">${admin?'Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.':'Belum ada data untuk ditampilkan.'}</div></div>`;
+    grid.innerHTML=`<div class="empty-state"><i class="fas ${isRiwayat?'fa-clock-rotate-left':'fa-receipt'}"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">${isRiwayat?'Belum ada riwayat':'Belum ada nota'}</div><div style="font-size:.82rem;">${isRiwayat?'Nota yang sudah dicairkan akan tampil di sini.':(admin?'Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.':'Belum ada data.')}</div></div>`;
     return;
   }
   grid.innerHTML=renderedNota.map(n=>{
@@ -1315,11 +1356,12 @@ function renderNotaGrid(){
     const thumb=thumbSrc?`<img src="${thumbSrc}" alt="${escapeHtml(n.toko)}" loading="lazy" />`:`<i class="fas fa-receipt"></i>`;
     const autoBadge=n.detectionStatus==='auto'?`<span class="auto-badge"><i class="fas fa-magic"></i> Auto</span>`:'';
     const transferBadge=n.isTransfer?`<span class="transfer-badge"><i class="fas fa-building-columns"></i> ${escapeHtml(n.bankName||'Transfer')}</span>`:'';
+    const cairBadge=n.isCair?`<span class="cair-badge"><i class="fas fa-check"></i> Cair</span>`:'';
     const waktuUpload=formatDateTimeFull(n.createdAt)||formatTanggal(n.tanggal);
     const jmlItem=n.items?n.items.length:0;
     return `
-      <div class="nota-card">
-        <div class="nota-thumb" data-open="${n.id}">${thumb}${autoBadge}${transferBadge}</div>
+      <div class="nota-card${n.isCair?' cair-card':''}">
+        <div class="nota-thumb" data-open="${n.id}">${thumb}${autoBadge}${transferBadge}${cairBadge}</div>
         <div class="nota-body">
           <div class="nota-toko">${escapeHtml(n.toko||'Tanpa Nama')}</div>
           <div class="nota-meta">
@@ -1332,7 +1374,7 @@ function renderNotaGrid(){
         </div>
         <div class="nota-actions">
           <button class="btn-mini detail" data-open="${n.id}"><i class="fas fa-eye"></i> Detail</button>
-          ${admin?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>`:''}
+          ${admin&&!n.isCair?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>`:''}
           ${n.fotoUrl?`<button class="btn-mini hd" data-hd="${n.id}"><i class="fas fa-image"></i> HD</button>`:''}
           ${admin?`<button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i></button>`:''}
         </div>
@@ -1346,18 +1388,103 @@ function renderNotaGrid(){
 function renderAll(){renderStats();renderNotaGrid()}
 function getNota(id){return dataNota.find(n=>n.id===id)||null}
 
+/* ========== MODE TOGGLE & CAIRKAN ========== */
+function setDateMode(mode){
+  dateMode = mode;
+  const btn = $('btnModeTanggal');
+  const cairBtn = $('btnCairkan');
+  const group = $('dateRangeGroup');
+  if(!btn) return;
+  if(mode === 'cair'){
+    btn.innerHTML = '<i class="fas fa-money-bill-wave"></i>';
+    btn.title = 'Mode: Cairkan (klik untuk cari)';
+    btn.classList.add('active');
+    if(cairBtn) cairBtn.style.display = 'inline-flex';
+    if(group) group.classList.add('cair-mode');
+  } else {
+    btn.innerHTML = '<i class="fas fa-search"></i>';
+    btn.title = 'Mode: Cari (klik untuk cairkan)';
+    btn.classList.remove('active');
+    if(cairBtn) cairBtn.style.display = 'none';
+    if(group) group.classList.remove('cair-mode');
+  }
+}
+$('btnModeTanggal').addEventListener('click', function(){
+  if(currentTab === 'tab-riwayat'){
+    toast('Mode cairkan hanya tersedia di Daftar Nota.', true);
+    return;
+  }
+  setDateMode(dateMode === 'cair' ? 'search' : 'cair');
+});
+
+async function cairkanNota(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat melakukan pencairan.', true); return; }
+  const mulai = $('filterTglMulai').value;
+  const akhir = $('filterTglAkhir').value;
+  if(!mulai && !akhir){ toast('Isi minimal salah satu tanggal terlebih dahulu.', true); return; }
+  if(mulai && akhir && mulai > akhir){ toast('Tanggal mulai harus ≤ tanggal akhir.', true); return; }
+
+  const candidates = dataNota.filter(n => {
+    if(n.isCair === true) return false;
+    const tgl = n.tanggal || '';
+    if(!tgl) return false;
+    if(mulai && tgl < mulai) return false;
+    if(akhir && tgl > akhir) return false;
+    return true;
+  });
+
+  if(candidates.length === 0){
+    toast('Tidak ada nota aktif dalam rentang tanggal ini.', true);
+    return;
+  }
+
+  const total = candidates.reduce((s, n) => s + (Number(n.total) || 0), 0);
+  const msg = `💰 Cairkan ${candidates.length} nota?\n\n` +
+              `Rentang: ${mulai || '...'} s/d ${akhir || '...'}\n` +
+              `Total: ${rupiah(total)}\n\n` +
+              `Nota akan dipindah ke Riwayat.`;
+  if(!confirm(msg)) return;
+
+  const btn = $('btnCairkan');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner" style="width:12px;height:12px;border-width:2px;border-color:#fff #fff #fff transparent"></span> Memproses...';
+
+  try{
+    const now = firebase.firestore.FieldValue.serverTimestamp();
+    const batch = db.batch();
+    candidates.forEach(n => {
+      batch.update(notaRef.doc(n.id), {
+        isCair: true,
+        cairAt: now,
+        cairBy: currentUser.email
+      });
+    });
+    await batch.commit();
+    toastOk(`✓ ${candidates.length} nota dicairkan · Total ${rupiah(total)}`);
+    $('filterTglMulai').value = '';
+    $('filterTglAkhir').value = '';
+    setDateMode('search');
+    await loadNota();
+  }catch(err){
+    console.error(err);
+    toast('Gagal cairkan: ' + err.message, true);
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check"></i> Cairkan';
+  }
+}
+$('btnCairkan').addEventListener('click', cairkanNota);
+
 /* ========== MODAL ========== */
 function openModal(id){$(id).classList.add('show')}
 function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
 document.querySelectorAll('.modal-overlay').forEach(ov=>ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.classList.remove('show')}));
 
-/* ========== FORM (ADMIN ONLY) ========== */
+/* ========== FORM ========== */
 function openFormNota(nota){
-  if(!isAdmin()){
-    toast('Hanya admin yang dapat menambah atau mengedit nota.', true);
-    return;
-  }
+  if(!isAdmin()){ toast('Hanya admin yang dapat menambah atau mengedit nota.', true); return; }
+  if(nota && nota.isCair){ toast('Nota yang sudah dicairkan tidak dapat diedit.', true); return; }
   editingId=nota?nota.id:null;
   $('modalNotaTitle').textContent=nota?'Edit Nota':'Tambah Nota';
   $('inpToko').value=nota?(nota.toko||''):'';
@@ -1385,7 +1512,7 @@ $('btnTambahNota').addEventListener('click',function(){
   openFormNota(null);
 });
 
-/* ========== SIMPAN (ADMIN ONLY) ========== */
+/* ========== SIMPAN ========== */
 $('btnSimpanNota').addEventListener('click',async function(){
   if(!isAdmin()){ toast('Hanya admin yang dapat menyimpan.', true); return; }
   const toko=$('inpToko').value.trim();
@@ -1452,6 +1579,9 @@ function openDetail(id){
   }else if(n.detectedTotal){
     detectionHtml=`<div class="detection-info"><i class="fas fa-magic"></i> Total OCR: <b>${rupiah(n.detectedTotal)}</b>${Math.abs((n.detectedTotal||0)-(n.total||0))>1?`<span style="color:#a1581c;">· beda dengan hitung (${rupiah(n.total)})</span>`:`<span style="color:#1c5f4e;">· cocok ✓</span>`}</div>`;
   }
+  if(n.isCair){
+    detectionHtml += `<div class="cair-status"><i class="fas fa-check-circle"></i><span><b>Sudah Cair</b> · ${formatDateTimeFull(n.cairAt) || '-'}</span></div>`;
+  }
   $('detailNotaContent').innerHTML=`
     <div class="receipt">
       <div class="receipt-head">
@@ -1472,8 +1602,8 @@ function openDetail(id){
       </div>
       ${n.catatan?`<div class="catatan"><b>Catatan:</b> ${escapeHtml(n.catatan)}</div>`:''}
     </div>`;
-  // Toggle edit/hapus visibility per role
-  $('btnDetailEdit').style.display = admin ? 'inline-flex' : 'none';
+  const showEdit = admin && !n.isCair;
+  $('btnDetailEdit').style.display = showEdit ? 'inline-flex' : 'none';
   $('btnDetailHapus').style.display = admin ? 'inline-flex' : 'none';
   openModal('modalDetailNota');
 }
@@ -1482,6 +1612,7 @@ $('btnDetailJpeg').addEventListener('click',()=>{const n=getNota(currentDetailId
 $('btnDetailEdit').addEventListener('click',function(){
   if(!isAdmin()){ toast('Hanya admin yang dapat mengedit.', true); return; }
   const n=getNota(currentDetailId);if(!n)return;
+  if(n.isCair){ toast('Nota yang sudah dicairkan tidak dapat diedit.', true); return; }
   closeModal('modalDetailNota');openFormNota(n);
 });
 $('btnDetailHapus').addEventListener('click',function(){
@@ -1489,11 +1620,12 @@ $('btnDetailHapus').addEventListener('click',function(){
   if(currentDetailId)hapusNota(currentDetailId,true);
 });
 
-/* ========== HAPUS (ADMIN ONLY) ========== */
+/* ========== HAPUS ========== */
 async function hapusNota(id,fromDetail){
   if(!isAdmin()){ toast('Hanya admin yang dapat menghapus nota.', true); return; }
   const n=getNota(id);if(!n)return;
-  if(!confirm(`Hapus nota "${n.toko}" tanggal ${formatTanggal(n.tanggal)}?`))return;
+  const warn = n.isCair ? ' (nota sudah dicairkan!)' : '';
+  if(!confirm(`Hapus nota "${n.toko}" tanggal ${formatTanggal(n.tanggal)}${warn}?`))return;
   try{
     await notaRef.doc(id).delete();
     if(fromDetail)closeModal('modalDetailNota');
@@ -1516,27 +1648,59 @@ $('sortNota').addEventListener('change',()=>{applySort();renderNotaGrid()});
 $('btnDownloadAllJpeg').addEventListener('click',downloadAllJpegHD);
 $('btnExportExcel').addEventListener('click',function(){
   if(renderedNota.length===0){toast('Tidak ada data.',true);return}
-  const rows=[['No','Nama Toko','Tanggal','Jam Upload','Jumlah Item','Subtotal','Diskon','Pajak','Total','Jenis','Bank','Nominal Transfer','Biaya Admin','Total OCR','Status','Catatan']];
+  const rows=[['No','Nama Toko','Tanggal','Jam Upload','Jumlah Item','Subtotal','Diskon','Pajak','Total','Jenis','Status Cair','Tanggal Cair','Bank','Nominal Transfer','Biaya Admin','Total OCR','Status Deteksi','Catatan']];
   renderedNota.forEach((n,i)=>{
-    rows.push([i+1,n.toko||'',n.tanggal||'',formatDateTimeFull(n.createdAt),(n.items||[]).length,Number(n.subtotal)||0,Number(n.diskon)||0,Number(n.pajak)||0,Number(n.total)||0,n.isTransfer?'Struk Bank':'Struk Nota',n.bankName||'',Number(n.transferNominal)||0,Number(n.transferFee)||0,Number(n.detectedTotal)||0,n.detectionStatus||'manual',n.catatan||'']);
+    rows.push([i+1,n.toko||'',n.tanggal||'',formatDateTimeFull(n.createdAt),(n.items||[]).length,Number(n.subtotal)||0,Number(n.diskon)||0,Number(n.pajak)||0,Number(n.total)||0,n.isTransfer?'Struk Bank':'Struk Nota',n.isCair?'Sudah Cair':'Aktif',n.isCair?formatDateTimeFull(n.cairAt):'-',n.bankName||'',Number(n.transferNominal)||0,Number(n.transferFee)||0,Number(n.detectedTotal)||0,n.detectionStatus||'manual',n.catatan||'']);
   });
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:5},{wch:26},{wch:13},{wch:22},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:12},{wch:12},{wch:16},{wch:14},{wch:18},{wch:12},{wch:28}];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Daftar Nota');
-  XLSX.writeFile(wb,'Daftar-Nota-'+todayStr()+'.xlsx');
+  ws['!cols']=[{wch:5},{wch:26},{wch:13},{wch:22},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:12},{wch:12},{wch:20},{wch:12},{wch:16},{wch:14},{wch:18},{wch:12},{wch:28}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,currentTab==='tab-riwayat'?'Riwayat Nota':'Daftar Nota');
+  const prefix = currentTab==='tab-riwayat'?'Riwayat-Nota':'Daftar-Nota';
+  XLSX.writeFile(wb,prefix+'-'+todayStr()+'.xlsx');
   toast('Excel diunduh.');
 });
 
 /* ========== NAVIGASI ========== */
 document.querySelectorAll('.sidebar-menu .menu-item').forEach(item=>{
   item.addEventListener('click',function(){
+    const tab = this.dataset.tab;
+    currentTab = tab;
+
     document.querySelectorAll('.sidebar-menu .menu-item').forEach(m=>m.classList.remove('active'));
     this.classList.add('active');
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-    const target=$(this.dataset.tab);if(target)target.classList.add('active');
-    const title=this.innerText.trim();
-    document.querySelector('.page-title').innerHTML=(this.dataset.tab==='tab-nota'?'<i class="fas fa-file-invoice"></i> ':'<i class="fas fa-circle-info"></i> ')+escapeHtml(title);
-    $('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('show');
+    const target=$(tab);if(target)target.classList.add('active');
+
+    const toolbar = $('sharedToolbar');
+    if(toolbar) toolbar.style.display = (tab === 'tab-tentang') ? 'none' : 'flex';
+
+    const modeBtn = $('btnModeTanggal');
+    const cairBtn = $('btnCairkan');
+    const btnAdd = $('btnTambahNota');
+
+    if(tab === 'tab-riwayat'){
+      if(modeBtn) modeBtn.style.display = 'none';
+      if(cairBtn) cairBtn.style.display = 'none';
+      if(btnAdd) btnAdd.style.display = 'none';
+      dateMode = 'search';
+    } else if(tab === 'tab-nota'){
+      if(modeBtn) modeBtn.style.display = 'inline-flex';
+      setDateMode(dateMode);
+      if(btnAdd) btnAdd.style.display = isAdmin() ? 'inline-flex' : 'none';
+    } else {
+      if(modeBtn) modeBtn.style.display = 'none';
+      if(cairBtn) cairBtn.style.display = 'none';
+      if(btnAdd) btnAdd.style.display = 'none';
+    }
+
+    const titles = { 'tab-nota':'Daftar Nota', 'tab-riwayat':'Riwayat Nota', 'tab-tentang':'Panduan' };
+    const icons = { 'tab-nota':'fa-file-invoice', 'tab-riwayat':'fa-clock-rotate-left', 'tab-tentang':'fa-circle-info' };
+    $('pageTitle').innerHTML = `<i class="fas ${icons[tab]||'fa-file-invoice'}"></i> ${escapeHtml(titles[tab]||'Daftar Nota')}`;
+
+    $('sidebar').classList.remove('open');
+    $('sidebarOverlay').classList.remove('show');
+
+    if(tab !== 'tab-tentang') renderAll();
   });
 });
 $('hamburgerBtn').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('sidebarOverlay').classList.toggle('show')});
