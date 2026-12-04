@@ -2,603 +2,1696 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NotaKu — Pencatat Nota Otomatis (Firebase)</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nota Kita · Auto Deteksi Total</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  :root{
-    --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b;
-    --line:#e2e8f0; --accent:#2563eb; --accent-soft:#dbeafe;
-    --ok:#059669; --warn:#d97706; --danger:#dc2626;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased; padding:20px 16px 60px;
-  }
-  .wrap{max-width:860px;margin:0 auto}
-  header{margin-bottom:18px}
-  .brand{font-size:26px;font-weight:800;letter-spacing:-.5px}
-  .brand span{color:var(--accent)}
-  .sub{color:var(--muted);font-size:14px;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .conn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
-    padding:2px 9px;border-radius:99px;background:#fef3c7;color:#92400e}
-  .conn::before{content:'';width:7px;height:7px;border-radius:50%;background:#f59e0b}
-  .conn.online{background:#d1fae5;color:#065f46}
-  .conn.online::before{background:#10b981}
-  .conn.offline{background:#fee2e2;color:#991b1b}
-  .conn.offline::before{background:#ef4444}
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+    body { background: #f0f2f5; display: flex; min-height: 100vh; }
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-  .card-head h2{font-size:16px;margin:0}
+    body.not-logged-in .sidebar, body.not-logged-in .main-content { display: none !important; }
+    .login-overlay {
+        position: fixed; inset: 0;
+        background: radial-gradient(circle at 20% 20%, #134a3b 0%, #0b2b3d 55%, #061a25 100%);
+        display: none; align-items: center; justify-content: center; padding: 1.2rem; z-index: 5000;
+    }
+    .login-overlay.show { display: flex; }
+    .login-card {
+        width: 100%; max-width: 400px; background: rgba(255,255,255,0.97);
+        border-radius: 26px; padding: 2.2rem 2rem 1.6rem;
+        box-shadow: 0 30px 70px rgba(0,0,0,0.45); animation: slideUp 0.35s ease;
+    }
+    .login-brand { text-align: center; margin-bottom: 1.4rem; }
+    .login-brand i {
+        font-size: 2.4rem; color: #1c5f4e; background: #e2f0ee;
+        width: 74px; height: 74px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.7rem;
+    }
+    .login-brand h1 { font-size: 1.5rem; color: #0b2b3d; font-weight: 700; }
+    .login-brand p { font-size: 0.8rem; color: #6a7e94; margin-top: 2px; }
+    .login-card label { display: block; font-size: 0.78rem; font-weight: 600; color: #1d3b4f; margin: 0.7rem 0 0.3rem; }
+    .login-input {
+        display: flex; align-items: center; gap: 10px; background: #f5f8fc;
+        border: 1px solid #d6e0ec; border-radius: 40px; padding: 0.55rem 1rem; transition: 0.15s;
+    }
+    .login-input:focus-within { border-color: #1c5f4e; background: #fff; box-shadow: 0 0 0 3px rgba(28,95,78,0.15); }
+    .login-input > i { color: #7b8fa5; font-size: 0.9rem; }
+    .login-input input { flex: 1; border: none; background: transparent; outline: none; font-size: 0.9rem; color: #0b2b3d; }
+    .toggle-pass { background: none; border: none; cursor: pointer; color: #7b8fa5; }
+    .toggle-pass:hover { color: #1c5f4e; }
+    .login-error { min-height: 18px; color: #e74c3c; font-size: 0.78rem; margin-top: 0.5rem; text-align: center; }
+    .btn-login {
+        width: 100%; margin-top: 0.6rem; background: #1c5f4e; color: white; border: none;
+        padding: 0.75rem; border-radius: 40px; font-size: 0.92rem; font-weight: 600;
+        cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: 0 8px 18px rgba(28,95,78,0.28);
+    }
+    .btn-login:hover:not(:disabled) { background: #134a3b; transform: translateY(-1px); }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
+    .login-links { text-align: center; margin-top: 0.9rem; }
+    .login-links a { font-size: 0.78rem; color: #2a7f6e; text-decoration: none; font-weight: 500; }
+    .login-footer { text-align: center; font-size: 0.7rem; color: #9aa9ba; margin-top: 1.4rem; padding-top: 0.9rem; border-top: 1px solid #e9edf4; }
 
-  .drop{border:2px dashed #cbd5e1;border-radius:16px;padding:26px 16px;text-align:center;transition:.2s;cursor:pointer;background:#f8fafc}
-  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-  .drop .icon{font-size:34px;line-height:1}
-  .drop p{margin:8px 0;font-size:14px;color:var(--muted)}
-  .drop p b{color:var(--ink)}
-  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+    .sidebar {
+        width: 250px; background: #0b2b3d; color: white; padding: 1.6rem 1.1rem;
+        display: flex; flex-direction: column; position: fixed; top: 0; left: 0;
+        height: 100vh; overflow-y: auto; z-index: 100;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.15); transition: transform 0.3s ease;
+    }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.5rem; }
+    .sidebar-brand i { font-size: 2rem; color: #5bc0a8; }
+    .sidebar-brand h2 { font-size: 1.2rem; font-weight: 600; }
+    .sidebar-brand .rt-badge { font-size: 0.66rem; background: rgba(91,192,168,0.25); padding: 0.15rem 0.7rem; border-radius: 40px; color: #5bc0a8; margin-top: 3px; display: inline-block; }
+    .sidebar-menu { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-menu .menu-label { font-size: 0.68rem; text-transform: uppercase; color: rgba(255,255,255,0.35); letter-spacing: 1px; padding: 0.8rem 0.6rem 0.3rem; font-weight: 600; }
+    .sidebar-menu .menu-item {
+        display: flex; align-items: center; gap: 13px; padding: 0.65rem 0.9rem;
+        border-radius: 12px; color: rgba(255,255,255,0.7); cursor: pointer; transition: 0.2s;
+        font-weight: 500; font-size: 0.88rem; border: none; background: transparent;
+        width: 100%; text-align: left;
+    }
+    .sidebar-menu .menu-item i { width: 20px; text-align: center; font-size: 1rem; color: rgba(255,255,255,0.5); transition: 0.2s; }
+    .sidebar-menu .menu-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .sidebar-menu .menu-item:hover i { color: #5bc0a8; }
+    .sidebar-menu .menu-item.active { background: rgba(91,192,168,0.2); color: white; box-shadow: inset 3px 0 0 #5bc0a8; }
+    .sidebar-menu .menu-item.active i { color: #5bc0a8; }
+    .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem; margin-top: 0.5rem; font-size: 0.68rem; color: rgba(255,255,255,0.35); text-align: center; }
 
-  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
-  .btn:hover{background:#f1f5f9}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{filter:brightness(1.08)}
-  .btn.sm{padding:7px 12px;font-size:13px}
-  .btn.danger{color:var(--danger);border-color:#fecaca}
-  .btn.danger:hover{background:#fef2f2}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
+    .main-content { margin-left: 250px; flex: 1; padding: 1.8rem 2rem 2rem 2.2rem; min-height: 100vh; }
+    .top-header {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;
+        padding-bottom: 1.1rem; border-bottom: 2px solid #e9edf4; flex-wrap: wrap; gap: 0.8rem;
+    }
+    .top-header-left { display: flex; align-items: center; gap: 14px; }
+    .top-header .page-title { font-size: 1.35rem; font-weight: 600; color: #0b2b3d; }
+    .top-header .page-title i { color: #2a7f6e; margin-right: 8px; }
+    .top-header .user-info {
+        display: flex; align-items: center; gap: 10px; background: white;
+        padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 60px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .top-header .user-info > i { font-size: 1.25rem; color: #2a7f6e; background: #e2f0ee; padding: 5px; border-radius: 50%; }
+    .top-header .user-info .user-email { font-size: 0.72rem; color: #6a7e94; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-logout {
+        background: #fdecea; border: none; color: #c0392b; width: 32px; height: 32px;
+        border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        transition: 0.15s; flex-shrink: 0;
+    }
+    .btn-logout:hover { background: #e74c3c; color: white; }
+    .hamburger { display: none; background: none; border: none; font-size: 1.5rem; color: #0b2b3d; cursor: pointer; }
 
-  .proc{display:flex;align-items:center;gap:12px}
-  .spin{width:22px;height:22px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex:none}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .proc-title{font-weight:700;font-size:14px}
-  .proc-sub{font-size:12px;color:var(--muted);margin-top:2px}
-  .bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:14px}
-  .bar-fill{height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .25s}
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card {
+        background: white; border-radius: 18px; padding: 1.1rem; border: 1px solid #e9edf4;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 12px;
+    }
+    .stat-card .stat-icon {
+        width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; background: #e8f4f0; color: #1c5f4e; flex-shrink: 0;
+    }
+    .stat-card .stat-info .angka { font-size: 1.35rem; font-weight: 700; color: #0b2b3d; line-height: 1.2; word-break: break-all; }
+    .stat-card .stat-info .label { font-size: 0.76rem; color: #6a7e94; font-weight: 500; }
 
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .stat span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-  .stat b{font-size:20px;letter-spacing:-.5px}
+    .toolbar {
+        display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+        background: white; padding: 0.9rem 1.1rem; border-radius: 16px;
+        border: 1px solid #e9edf4; margin-bottom: 1.3rem;
+    }
+    .toolbar input, .toolbar select {
+        padding: 0.45rem 1rem; border-radius: 40px; border: 1px solid #d0dbe9;
+        font-size: 0.85rem; background: #fafcff; outline: none; transition: 0.15s;
+    }
+    .toolbar input:focus, .toolbar select:focus { border-color: #1c5f4e; box-shadow: 0 0 0 3px rgba(28,95,78,0.12); }
+    .toolbar #searchNota { flex: 1; min-width: 160px; }
+    .btn { border: none; border-radius: 40px; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 7px; padding: 0.5rem 1.2rem; }
+    .btn-primary { background: #1c5f4e; color: white; box-shadow: 0 4px 10px rgba(28,95,78,0.25); }
+    .btn-primary:hover { background: #134a3b; transform: translateY(-1px); }
+    .btn-excel { background: #27ae60; color: white; }
+    .btn-excel:hover { background: #1e8449; }
 
-  .row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;border-bottom:1px solid #f1f5f9}
-  .row:last-child{border-bottom:none}
-  .thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#e2e8f0;flex:none}
-  .info{flex:1;min-width:0}
-  .merchant{font-weight:700;font-size:14px;outline:none;border-radius:6px;padding:2px 4px;margin-left:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .meta{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .amount{font-weight:800;font-size:15px;white-space:nowrap;outline:none;border-radius:6px;padding:2px 6px;text-align:right;font-variant-numeric:tabular-nums}
-  .merchant:hover,.amount:hover{background:#f1f5f9}
-  .merchant:focus,.amount:focus{background:#fff;box-shadow:0 0 0 2px var(--accent)}
-  .del{border:none;background:transparent;color:#cbd5e1;font-size:16px;cursor:pointer;padding:6px;border-radius:8px;line-height:1}
-  .del:hover{color:var(--danger);background:#fef2f2}
-  .chip{font-size:10.5px;padding:1px 7px;border-radius:99px;font-weight:700}
-  .chip.warn{background:#fef3c7;color:#92400e}
-  .empty{text-align:center;color:var(--muted);font-size:14px;padding:26px 10px}
+    .nota-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+    .nota-card {
+        background: white; border-radius: 18px; border: 1px solid #e9edf4; overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; transition: 0.2s;
+    }
+    .nota-card:hover { box-shadow: 0 10px 26px rgba(0,0,0,0.1); transform: translateY(-3px); }
+    .nota-thumb { height: 150px; background: #e8f4f0; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative; }
+    .nota-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .nota-thumb i { font-size: 2.6rem; color: #9bc7bb; }
+    .nota-thumb .auto-badge {
+        position: absolute; top: 8px; left: 8px;
+        background: rgba(108,52,131,0.92); color: white;
+        padding: 0.2rem 0.6rem; border-radius: 40px;
+        font-size: 0.65rem; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 4px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .nota-body { padding: 0.9rem 1.1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nota-toko { font-weight: 700; color: #0b2b3d; font-size: 1rem; }
+    .nota-meta { font-size: 0.76rem; color: #6a7e94; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nota-meta i { color: #2a7f6e; }
+    .nota-total { font-size: 1.2rem; font-weight: 700; color: #1c5f4e; margin-top: 4px; }
+    .nota-actions { display: flex; gap: 6px; padding: 0 1.1rem 1rem; flex-wrap: wrap; }
+    .btn-mini {
+        border: none; border-radius: 40px; font-size: 0.68rem; font-weight: 600; cursor: pointer;
+        padding: 0.28rem 0.8rem; display: inline-flex; align-items: center; gap: 4px; transition: 0.12s;
+    }
+    .btn-mini.detail { background: #e3eaf9; color: #1f4780; }
+    .btn-mini.detail:hover { background: #cfdcf5; }
+    .btn-mini.edit { background: #e9eef6; color: #1f3d58; }
+    .btn-mini.edit:hover { background: #d5deea; }
+    .btn-mini.hapus { background: #fdecea; color: #c0392b; }
+    .btn-mini.hapus:hover { background: #e74c3c; color: white; }
 
-  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.28s;z-index:99;max-width:90vw;text-align:center}
-  #toast.show{opacity:1;transform:translate(-50%,0)}
-  #toast.ok{background:#065f46}
-  #toast.err{background:#991b1b}
+    .empty-state {
+        grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #6a7e94;
+        background: white; border-radius: 18px; border: 1px dashed #cfdae6;
+    }
+    .empty-state i { font-size: 2.6rem; color: #b9cdc7; display: block; margin-bottom: 0.7rem; }
 
-  @media(max-width:520px){
-    .stat b{font-size:17px}
-    .amount{font-size:14px}
-  }
+    .modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
+        display: none; align-items: center; justify-content: center; z-index: 999; padding: 1rem;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+        background: white; max-width: 640px; width: 100%; border-radius: 24px;
+        padding: 1.8rem 1.7rem; box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+        animation: slideUp 0.25s ease; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box.wide { max-width: 820px; }
+    @keyframes slideUp { 0% { transform: translateY(30px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    .modal-box h2 {
+        margin-bottom: 1.1rem; font-weight: 600; color: #0b2b3d;
+        display: flex; gap: 9px; align-items: center; font-size: 1.15rem;
+    }
+    .modal-box label { font-weight: 600; color: #1d3b4f; display: block; margin: 0.6rem 0 0.25rem; font-size: 0.78rem; }
+    .modal-box input, .modal-box select, .modal-box textarea {
+        width: 100%; padding: 0.5rem 1rem; border-radius: 40px; border: 1px solid #d0dbe9;
+        font-size: 0.86rem; background: #fafcff; transition: 0.1s; outline: none;
+    }
+    .modal-box textarea { border-radius: 16px; min-height: 70px; resize: vertical; }
+    .modal-box input:focus, .modal-box select:focus, .modal-box textarea:focus {
+        border-color: #1c5f4e; box-shadow: 0 0 0 3px rgba(28,95,78,0.13);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.2rem; justify-content: flex-end; flex-wrap: wrap; }
+    .modal-actions button {
+        padding: 0.5rem 1.4rem; border-radius: 60px; border: none;
+        font-weight: 600; cursor: pointer; transition: 0.1s; font-size: 0.82rem;
+    }
+    .btn-batal { background: #e9eef6; color: #2a445a; }
+    .btn-batal:hover { background: #d5deea; }
+    .btn-simpan { background: #1c5f4e; color: white; box-shadow: 0 4px 10px rgba(28,95,78,0.22); }
+    .btn-simpan:hover { background: #134a3b; }
+    .btn-simpan:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .foto-drop {
+        border: 2px dashed #cfdae6; border-radius: 16px; padding: 1.2rem; text-align: center;
+        background: #f8fbfd; cursor: pointer; transition: 0.15s; color: #6a7e94; font-size: 0.82rem;
+    }
+    .foto-drop:hover { border-color: #2a7f6e; background: #f0f8f5; color: #1c5f4e; }
+    .foto-drop i { font-size: 1.5rem; display: block; margin-bottom: 0.35rem; color: #9bc7bb; }
+    .foto-preview { position: relative; margin-top: 0.7rem; border-radius: 14px; overflow: hidden; border: 1px solid #dde3ed; background: #f0f2f5; }
+    .foto-preview img { width: 100%; max-height: 240px; object-fit: contain; display: block; }
+    .foto-preview .btn-hapus-foto {
+        position: absolute; top: 8px; right: 8px; background: rgba(231,76,60,0.95); color: white;
+        border: none; border-radius: 40px; padding: 0.3rem 0.75rem; font-size: 0.72rem;
+        font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .foto-preview .btn-hapus-foto:hover { background: #c0392b; }
+
+    /* ====== OCR / DETEKSI ====== */
+    .btn-scan {
+        width: 100%; margin-top: 0.6rem;
+        background: linear-gradient(135deg, #6c3483 0%, #4a2160 100%);
+        color: white; border: none;
+        padding: 0.6rem 1rem; border-radius: 40px;
+        font-size: 0.85rem; font-weight: 600; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: 0 4px 12px rgba(108,52,131,0.3); transition: 0.15s;
+    }
+    .btn-scan:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(108,52,131,0.45); }
+    .btn-scan:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-scan i { font-size: 1rem; }
+
+    #ocrProgress { margin-top: 0.7rem; display: none; }
+    #ocrProgress .progress-bar {
+        width: 100%; height: 8px; background: #e9edf4;
+        border-radius: 4px; overflow: hidden;
+    }
+    #ocrProgress .progress-fill {
+        height: 100%; background: linear-gradient(90deg, #5bc0a8, #1c5f4e);
+        transition: width 0.3s ease; width: 0%;
+    }
+    #ocrProgress .progress-text {
+        font-size: 0.76rem; color: #4a6a7a; margin-top: 0.3rem;
+        text-align: center;
+    }
+
+    .ocr-banner {
+        margin-top: 1rem;
+        background: linear-gradient(135deg, #e8f4f0 0%, #f0f9f5 100%);
+        border: 2px solid #5bc0a8;
+        border-radius: 16px;
+        padding: 1rem 1.1rem;
+        animation: slideUp 0.3s ease;
+    }
+    .ocr-banner.empty {
+        background: #fff8e5;
+        border-color: #f0ad4e;
+    }
+    .ocr-banner-head {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        color: #1c5f4e; font-weight: 700; margin-bottom: 0.6rem; font-size: 0.92rem;
+    }
+    .ocr-applied-badge {
+        margin-left: auto; background: #1c5f4e; color: white;
+        padding: 0.15rem 0.6rem; border-radius: 40px;
+        font-size: 0.68rem; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ocr-total {
+        display: flex; justify-content: space-between; align-items: baseline;
+        background: white; padding: 0.7rem 0.9rem; border-radius: 12px;
+        margin-bottom: 0.5rem; border: 1px solid #d4ece4;
+    }
+    .ocr-total-label { font-size: 0.78rem; color: #4a6a7a; font-weight: 600; }
+    .ocr-total-value { font-size: 1.35rem; font-weight: 700; color: #1c5f4e; }
+    .ocr-info { font-size: 0.75rem; color: #4a6a7a; margin-bottom: 0.6rem; line-height: 1.5; }
+    .ocr-sub { font-size: 0.76rem; color: #6a7e94; margin-top: 3px; }
+    .ocr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-ocr-apply {
+        background: #1c5f4e; color: white; border: none;
+        padding: 0.42rem 0.9rem; border-radius: 40px;
+        font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px; transition: 0.12s;
+    }
+    .btn-ocr-apply:hover { background: #134a3b; }
+    .btn-ocr-items {
+        background: #2a7f6e; color: white; border: none;
+        padding: 0.42rem 0.9rem; border-radius: 40px;
+        font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px; transition: 0.12s;
+    }
+    .btn-ocr-items:hover { background: #1c5f4e; }
+    .btn-ocr-close {
+        background: #e9eef6; color: #4a6a7a; border: none;
+        padding: 0.42rem 0.9rem; border-radius: 40px;
+        font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-ocr-close:hover { background: #d5deea; }
+
+    .detection-info {
+        background: #f0e6f9; color: #4a2160;
+        padding: 0.6rem 0.95rem; border-radius: 10px;
+        font-size: 0.78rem; margin-top: 0.7rem;
+        display: flex; align-items: center; gap: 6px;
+        border: 1px solid #dcc6e8;
+    }
+
+    .items-head {
+        display: grid; grid-template-columns: 1fr 64px 108px 108px 34px; gap: 8px;
+        font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.4px;
+        color: #6a7e94; font-weight: 700; margin-top: 0.9rem; padding: 0 4px;
+    }
+    .item-row {
+        display: grid; grid-template-columns: 1fr 64px 108px 108px 34px; gap: 8px;
+        align-items: center; margin-top: 6px;
+    }
+    .item-row input { border-radius: 10px !important; padding: 0.42rem 0.6rem !important; font-size: 0.82rem !important; }
+    .item-row .item-subtotal {
+        font-size: 0.8rem; font-weight: 600; color: #1c5f4e; text-align: right;
+        padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .btn-hapus-item {
+        background: #fdecea; color: #c0392b; border: none; width: 30px; height: 30px;
+        border-radius: 50%; cursor: pointer; font-size: 0.8rem; transition: 0.12s;
+    }
+    .btn-hapus-item:hover { background: #e74c3c; color: white; }
+    .btn-add-item {
+        margin-top: 0.7rem; background: #e8f4f0; color: #1c5f4e; border: none;
+        padding: 0.42rem 1rem; border-radius: 40px; font-weight: 600; font-size: 0.78rem;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.12s;
+    }
+    .btn-add-item:hover { background: #d3ece4; }
+
+    .ringkasan {
+        margin-top: 1.1rem; background: #f8fbfd; border: 1px solid #e2ebf3;
+        border-radius: 16px; padding: 1rem 1.2rem;
+    }
+    .ringkasan .baris { display: flex; justify-content: space-between; font-size: 0.85rem; color: #2a445a; padding: 0.22rem 0; }
+    .ringkasan .baris.total {
+        border-top: 2px dashed #cfdae6; margin-top: 0.5rem; padding-top: 0.6rem;
+        font-size: 1.1rem; font-weight: 700; color: #1c5f4e;
+    }
+    .ringkasan .diskon-pajak { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 0.6rem; }
+    @media (max-width: 600px) { .ringkasan .diskon-pajak { grid-template-columns: 1fr; } }
+
+    .receipt { background: white; padding: 6px; }
+    .receipt-head { text-align: center; border-bottom: 2px dashed #cfdae6; padding-bottom: 0.7rem; margin-bottom: 0.9rem; }
+    .receipt-head h2 { justify-content: center; font-size: 1.25rem; color: #0b2b3d; margin-bottom: 2px; }
+    .receipt-head .tgl { font-size: 0.8rem; color: #6a7e94; }
+    .receipt-img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 12px; border: 1px solid #e2ebf3; margin-bottom: 0.9rem; background: #f8fbfd; }
+    .receipt table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .receipt th {
+        background: #e9f0f5; padding: 0.5rem 0.6rem; text-align: left; font-size: 0.72rem;
+        text-transform: uppercase; letter-spacing: 0.3px; color: #1d3b4f; border-bottom: 2px solid #c8d4e3;
+    }
+    .receipt td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #eef3f8; color: #1a3145; }
+    .receipt td.num { text-align: right; white-space: nowrap; }
+    .receipt .sum-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: #2a445a; padding: 0.22rem 0; }
+    .receipt .sum-row.grand { border-top: 2px dashed #cfdae6; margin-top: 0.4rem; padding-top: 0.55rem; font-size: 1.1rem; font-weight: 700; color: #1c5f4e; }
+    .receipt .catatan { margin-top: 0.9rem; font-size: 0.8rem; color: #4a6a7a; background: #f8fbfd; border-radius: 10px; padding: 0.6rem 0.9rem; border: 1px solid #e2ebf3; }
+
+    .toast {
+        position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+        background: #0b2b3d; color: white; padding: 0.7rem 1.4rem; border-radius: 40px;
+        font-size: 0.85rem; font-weight: 500; opacity: 0; pointer-events: none;
+        transition: 0.25s; z-index: 9000; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: #c0392b; }
+
+    .loading-spinner {
+        display: inline-block; width: 15px; height: 15px;
+        border: 2px solid #e9edf4; border-top: 2px solid #1c5f4e;
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 99; }
+    .sidebar-overlay.show { display: block; }
+
+    @media (max-width: 820px) {
+        .sidebar { transform: translateX(-100%); }
+        .sidebar.open { transform: translateX(0); }
+        .main-content { margin-left: 0; padding: 1.1rem; }
+        .hamburger { display: block; }
+        .top-header .user-info .user-email { display: none; }
+        .nota-grid { grid-template-columns: 1fr; }
+        .items-head { display: none; }
+        .item-row { grid-template-columns: 1fr 1fr; background: #f8fbfd; border: 1px solid #e9edf4; border-radius: 12px; padding: 8px; }
+        .item-row .item-subtotal { grid-column: 1 / -1; text-align: left; padding-left: 4px; }
+        .item-row .btn-hapus-item { grid-column: 2; justify-self: end; }
+    }
 </style>
 </head>
-<body>
-<div class="wrap">
+<body class="not-logged-in">
 
-  <header>
-    <div class="brand">🧾 Nota<span>Ku</span></div>
-    <div class="sub">
-      Upload nota → total terdeteksi otomatis → langsung tercatat.
-      <span class="conn" id="conn">menyambung…</span>
+<!-- LOGIN -->
+<div class="login-overlay show" id="loginScreen">
+    <div class="login-card">
+        <div class="login-brand">
+            <i class="fas fa-receipt"></i>
+            <h1>Nota Kita</h1>
+            <p>Auto Deteksi Total · Hitung Otomatis</p>
+        </div>
+        <form id="loginForm">
+            <label for="loginUsername">Username / Email</label>
+            <div class="login-input">
+                <i class="fas fa-user"></i>
+                <input type="text" id="loginUsername" placeholder="username atau email" autocomplete="username" required />
+            </div>
+            <label for="loginPassword">Password</label>
+            <div class="login-input">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
+                <button type="button" class="toggle-pass" id="togglePassword" title="Lihat password"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="login-error" id="loginError"></div>
+            <button type="submit" class="btn-login" id="btnLogin"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+            <div class="login-links"><a href="#" id="linkLupaPassword">Lupa password?</a></div>
+        </form>
+        <div class="login-footer"><i class="fas fa-shield-halved"></i> Diamankan oleh Firebase Authentication</div>
     </div>
-  </header>
-
-  <section class="card">
-    <div class="drop" id="drop">
-      <div class="icon">📤</div>
-      <p><b>Klik untuk pilih foto</b> atau seret nota ke sini</p>
-      <p style="font-size:12px">JPG / PNG · bisa banyak sekaligus</p>
-      <div class="btns">
-        <button class="btn primary" id="pickBtn">Pilih Foto Nota</button>
-        <button class="btn" id="camBtn">📷 Kamera</button>
-      </div>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
-  </section>
-
-  <section class="card" id="procCard" hidden>
-    <div class="proc">
-      <div class="spin"></div>
-      <div style="flex:1">
-        <div class="proc-title" id="procTitle">Membaca nota…</div>
-        <div class="proc-sub" id="procSub">menyiapkan mesin OCR</div>
-      </div>
-    </div>
-    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-  </section>
-
-  <div class="stats">
-    <div class="stat"><span>Total tercatat</span><b id="statTotal">Rp 0</b></div>
-    <div class="stat"><span>Jumlah nota</span><b id="statCount">0</b></div>
-  </div>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Riwayat Nota</h2>
-      <div style="display:flex;gap:8px">
-        <button class="btn sm" id="exportBtn">⬇ Export CSV</button>
-        <button class="btn sm danger" id="clearBtn">Hapus semua</button>
-      </div>
-    </div>
-    <div id="list"><div class="empty">Memuat data dari Firebase…</div></div>
-  </section>
-
 </div>
 
-<div id="toast"></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fas fa-receipt"></i>
+        <div>
+            <h2>Nota Kita</h2>
+            <div class="rt-badge">Auto Deteksi Total</div>
+        </div>
+    </div>
+    <nav class="sidebar-menu">
+        <div class="menu-label">Menu</div>
+        <button class="menu-item active" data-tab="tab-nota"><i class="fas fa-file-invoice"></i> Daftar Nota</button>
+        <button class="menu-item" data-tab="tab-tentang"><i class="fas fa-circle-info"></i> Panduan</button>
+    </nav>
+    <div class="sidebar-footer">
+        <div id="syncIndicator"><i class="fas fa-cloud-upload-alt"></i> Tersimpan di Cloud</div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+    <div class="top-header">
+        <div class="top-header-left">
+            <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+            <div class="page-title"><i class="fas fa-file-invoice"></i> Daftar Nota</div>
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span class="user-email" id="headerUserEmail"></span>
+            <button class="btn-logout" id="btnLogout" title="Keluar"><i class="fas fa-right-from-bracket"></i></button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-file-invoice"></i></div>
+            <div class="stat-info"><div class="angka" id="statNota">0</div><div class="label">Jumlah Nota</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e3eaf9;color:#1f4780;"><i class="fas fa-wallet"></i></div>
+            <div class="stat-info"><div class="angka" id="statTotal">Rp 0</div><div class="label">Total Pengeluaran</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fff1e0;color:#a1581c;"><i class="fas fa-chart-simple"></i></div>
+            <div class="stat-info"><div class="angka" id="statRata">Rp 0</div><div class="label">Rata-rata / Nota</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0e6f9;color:#6c3483;"><i class="fas fa-magic"></i></div>
+            <div class="stat-info"><div class="angka" id="statAuto">0</div><div class="label">Terdeteksi OCR</div></div>
+        </div>
+    </div>
+
+    <!-- PANEL NOTA -->
+    <div id="tab-nota" class="panel active">
+        <div class="toolbar">
+            <input type="text" id="searchNota" placeholder="🔍 Cari nama toko / catatan..." />
+            <input type="month" id="filterBulanNota" title="Filter bulan" />
+            <button class="btn btn-excel" id="btnExportExcel"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn btn-primary" id="btnTambahNota"><i class="fas fa-plus"></i> Tambah Nota</button>
+        </div>
+        <div class="nota-grid" id="notaGrid"></div>
+    </div>
+
+    <!-- PANDUAN -->
+    <div id="tab-tentang" class="panel">
+        <div style="background:white;border-radius:18px;border:1px solid #e9edf4;padding:1.6rem 1.8rem;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+            <h2 style="font-size:1.1rem;color:#0b2b3d;margin-bottom:1rem;"><i class="fas fa-magic" style="color:#6c3483;"></i> Deteksi Otomatis Total Nominal</h2>
+            <ol style="padding-left:1.2rem;color:#2a445a;font-size:0.9rem;line-height:2;">
+                <li>Klik <b>Tambah Nota</b>, lalu pilih <b>foto nota</b>.</li>
+                <li>Secara <b>otomatis</b> aplikasi menjalankan OCR (Tesseract.js) untuk membaca teks gambar.</li>
+                <li>Nominal <b>TOTAL / JUMLAH / GRAND TOTAL</b> dideteksi dan langsung dicatat ke form.</li>
+                <li>Item barang dideteksi otomatis bila polanya jelas (qty × harga).</li>
+                <li>Bila deteksi meleset, klik <b>Gunakan Total</b> atau isi manual.</li>
+                <li>Nilai hasil deteksi (OCR) <b>selalu disimpan</b> ke Firestore sebagai <code>detectedTotal</code> untuk audit.</li>
+                <li>Klik <b>Simpan</b> — selesai.</li>
+            </ol>
+            <div style="margin-top:1rem;padding:0.8rem 1rem;background:#f0f9f5;border:1px solid #d4ece4;border-radius:12px;font-size:0.82rem;color:#1c5f4e;">
+                <i class="fas fa-info-circle"></i> Semua proses OCR berjalan di browser — <b>foto tidak dikirim ke server OCR</b> mana pun. Hanya hasil teks & total yang disimpan ke database.
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- MODAL FORM NOTA -->
+<div class="modal-overlay" id="modalNota">
+    <div class="modal-box wide">
+        <h2><i class="fas fa-receipt" style="color:#1c5f4e;"></i> <span id="modalNotaTitle">Tambah Nota</span></h2>
+
+        <label>Foto / Gambar Nota (opsional, untuk deteksi otomatis)</label>
+        <div class="foto-drop" id="fotoDrop">
+            <i class="fas fa-camera"></i>
+            Klik untuk pilih gambar nota — total akan dideteksi otomatis
+        </div>
+        <input type="file" id="inpFotoNota" accept="image/*" hidden />
+        <div class="foto-preview" id="fotoPreviewWrap" style="display:none;">
+            <img id="fotoPreviewImg" alt="Preview nota" />
+            <button type="button" class="btn-hapus-foto" id="btnHapusFoto"><i class="fas fa-times"></i> Hapus foto</button>
+        </div>
+
+        <button type="button" class="btn-scan" id="btnScanNota" style="display:none;">
+            <i class="fas fa-magic"></i> Scan &amp; Deteksi Nominal Otomatis
+        </button>
+
+        <div id="ocrProgress">
+            <div class="progress-bar"><div class="progress-fill" id="ocrProgressFill"></div></div>
+            <div class="progress-text" id="ocrProgressText">Mempersiapkan OCR...</div>
+        </div>
+
+        <div id="ocrResult" style="display:none;"></div>
+
+        <div class="form-row" style="margin-top:0.9rem;">
+            <div><label>Nama Toko / Nota</label><input id="inpToko" placeholder="Contoh: Toko Sumber Rejeki" /></div>
+            <div><label>Tanggal</label><input type="date" id="inpTglNota" /></div>
+        </div>
+
+        <label style="margin-top:1rem;">Item Belanja</label>
+        <div class="items-head">
+            <div>Nama Barang</div><div>Qty</div><div>Harga (Rp)</div><div style="text-align:right;">Subtotal</div><div></div>
+        </div>
+        <div id="itemsContainer"></div>
+        <button type="button" class="btn-add-item" id="btnTambahItem"><i class="fas fa-plus"></i> Tambah Item</button>
+
+        <div class="ringkasan">
+            <div class="diskon-pajak">
+                <div>
+                    <label style="margin-top:0;">Diskon (Rp)</label>
+                    <input type="number" id="inpDiskon" min="0" value="0" />
+                </div>
+                <div>
+                    <label style="margin-top:0;">Pajak (%)</label>
+                    <input type="number" id="inpPajak" min="0" max="100" value="0" />
+                </div>
+            </div>
+            <div class="baris"><span>Subtotal</span><span id="sumSubtotal">Rp 0</span></div>
+            <div class="baris"><span>Diskon</span><span id="sumDiskon">− Rp 0</span></div>
+            <div class="baris"><span>Pajak</span><span id="sumPajak">Rp 0</span></div>
+            <div class="baris total"><span>TOTAL</span><span id="sumTotal">Rp 0</span></div>
+        </div>
+
+        <label>Catatan (opsional)</label>
+        <textarea id="inpCatatan" placeholder="Catatan tambahan..."></textarea>
+
+        <div class="modal-actions">
+            <button class="btn-batal" data-close="modalNota">Batal</button>
+            <button class="btn-simpan" id="btnSimpanNota"><i class="fas fa-floppy-disk"></i> Simpan</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-overlay" id="modalDetailNota">
+    <div class="modal-box wide">
+        <h2><i class="fas fa-file-lines" style="color:#1f4780;"></i> Detail Nota</h2>
+        <div id="detailNotaContent"></div>
+        <div class="modal-actions" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-mini detail" id="btnDetailPDF" style="padding:0.5rem 1.1rem;font-size:0.8rem;"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="btn-mini edit" id="btnDetailEdit" style="padding:0.5rem 1.1rem;font-size:0.8rem;"><i class="fas fa-pen"></i> Edit</button>
+                <button class="btn-mini hapus" id="btnDetailHapus" style="padding:0.5rem 1.1rem;font-size:0.8rem;"><i class="fas fa-trash"></i> Hapus</button>
+            </div>
+            <button class="btn-batal" data-close="modalDetailNota">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-/* =========================================================
-   1. FIREBASE INIT
-   ========================================================= */
+/* ======================================================================
+   FIREBASE
+   ====================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyBIIq8VrSFfWm-il1mdxjWwos4tB5kHDA4",
-  authDomain: "aplikasi-rt-442f0.firebaseapp.com",
-  databaseURL: "https://aplikasi-rt-442f0-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "aplikasi-rt-442f0",
-  storageBucket: "aplikasi-rt-442f0.firebasestorage.app",
-  messagingSenderId: "619193954122",
-  appId: "1:619193954122:web:85eaf9d6d0c6f70064dbb3"
+    apiKey: "AIzaSyBIIq8VrSFfWm-il1mdxjWwos4tB5kHDA4",
+    authDomain: "aplikasi-rt-442f0.firebaseapp.com",
+    projectId: "aplikasi-rt-442f0",
+    storageBucket: "aplikasi-rt-442f0.firebasestorage.app",
+    messagingSenderId: "619193954122",
+    appId: "1:619193954122:web:85eaf9d6d0c6f70064dbb3"
 };
 firebase.initializeApp(firebaseConfig);
-const db      = firebase.database();
-const notaRef = db.ref('nota');         // ← semua nota disimpan di /nota/{id}
+const db = firebase.firestore();
+const auth = firebase.auth();
+const notaRef = db.collection('nota');
+const USERNAME_DOMAIN = '@rtkita.app';
 
-/* Indikator koneksi real-time */
-db.ref('.info/connected').on('value', s => {
-  const el = document.getElementById('conn');
-  const on = s.val() === true;
-  el.className = 'conn ' + (on ? 'online' : 'offline');
-  el.textContent = on ? 'online' : 'offline';
-});
+/* ======================================================================
+   STATE
+   ====================================================================== */
+let currentUser = null;
+let appStarted = false;
+let dataNota = [];
+let renderedNota = [];
+let editingId = null;
+let pendingFoto = '';
+let currentDetailId = null;
 
-/* =========================================================
-   2. UTILITAS
-   ========================================================= */
-const $  = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g,
-  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtRp   = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-const fmtDate = iso => new Date(iso).toLocaleString('id-ID',
-  {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+/* OCR state */
+let detectedTotal = 0;
+let detectedItems = [];
+let lastOCR = null;         // { text, total, subtotal, diskon, pajak, pajakPersen, items }
+let ocrAutoApplied = false;
 
-function parseAngka(str){
-  let s = String(str ?? '').replace(/[^\d.,]/g, '').replace(/[.,]+$/, '');
-  if (!s) return null;
-  const lastSep = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
-  const decLen  = s.length - lastSep - 1;
-  const sepCount = (s.match(/[.,]/g) || []).length;
-  let out;
-  if (lastSep === -1) {
-    out = s;
-  } else if (decLen === 3 && (sepCount > 1 || s.slice(0, lastSep).length <= 3)) {
-    out = s.replace(/[.,]/g, '');
-  } else if (decLen <= 2) {
-    out = s.slice(0, lastSep).replace(/[.,]/g, '') + '.' + s.slice(lastSep + 1);
-  } else {
-    out = s.replace(/[.,]/g, '');
-  }
-  const n = parseFloat(out);
-  return isNaN(n) ? null : n;
+const $ = id => document.getElementById(id);
+
+/* ======================================================================
+   UTIL
+   ====================================================================== */
+function rupiah(n) {
+    n = Number(n) || 0;
+    return 'Rp ' + n.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+}
+function formatTanggal(str) {
+    if (!str) return '-';
+    const d = new Date(str + 'T00:00:00');
+    if (isNaN(d)) return str;
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function escapeHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg, isErr) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('err', !!isErr);
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-function extractAmounts(line){
-  const out = [];
-  const re = /\d[\d.,]*\d|\d/g;
-  let m;
-  while ((m = re.exec(line))) {
-    const tok = m[0].replace(/[.,]+$/, '');
-    if (/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(tok)) continue;
-    if (tok.replace(/\D/g, '').length > 12) continue;
-    const v = parseAngka(tok);
-    if (v !== null && v > 0) out.push(v);
-  }
-  return out;
+/* ======================================================================
+   AUTH
+   ====================================================================== */
+function usernameToEmail(input) {
+    const v = (input || '').trim();
+    if (!v) return '';
+    return v.indexOf('@') !== -1 ? v : v + USERNAME_DOMAIN;
 }
-
-/* =========================================================
-   3. DETEKSI TOTAL & MERCHANT
-   ========================================================= */
-function detectTotal(text){
-  const lines = text.split(/\r?\n/)
-                    .map(l => l.replace(/\s+/g, ' ').trim())
-                    .filter(l => l.length > 0);
-  const NEG = /(kembali|kembalian|change|sisa|diskon|discount|potongan|hemat|ppn|pajak|tax|service|tip|ongkir|ongkos)/i;
-  const cands = [];
-
-  for (let i = 0; i < lines.length; i++){
-    const line = lines[i], low = line.toLowerCase();
-    if (NEG.test(low)) continue;
-
-    let score = 0, label = '';
-    if (/grand\s*total/.test(low))                              { score = 100; label = 'grand total'; }
-    else if (/total\s*(bayar|belanja|harga|akhir|tagihan|amount|invoice)/.test(low)) { score = 95; label = 'total bayar'; }
-    else if (/\btotal\b/.test(low))                             { score = 85;  label = 'total'; }
-    else if (/jumlah\s*(bayar|harga|total)/.test(low))          { score = 75;  label = 'jumlah'; }
-    else if (/\b(bayar|tunai|cash|debit|qris|kredit|transfer)\b/.test(low)) { score = 55; label = 'pembayaran'; }
-    else if (/sub\s*-?\s*total/.test(low))                      { score = 45;  label = 'subtotal'; }
-    else if (/\bjumlah\b/.test(low))                            { score = 35;  label = 'jumlah'; }
-    if (!score) continue;
-
-    let amounts = extractAmounts(line);
-    if (!amounts.length && i + 1 < lines.length && !/[a-zA-Z]{4,}/.test(lines[i + 1]))
-      amounts = extractAmounts(lines[i + 1]);
-    if (!amounts.length && i > 0 && !/[a-zA-Z]{4,}/.test(lines[i - 1]))
-      amounts = extractAmounts(lines[i - 1]);
-    if (!amounts.length) continue;
-
-    const val = Math.max(...amounts);
-    if (val < 100) continue;
-    cands.push({ value: val, score, label, line: line.slice(0, 70) });
-  }
-
-  if (cands.length){
-    cands.sort((a, b) => b.score - a.score || b.value - a.value);
-    const b = cands[0];
-    return {
-      total: Math.round(b.value),
-      label: b.label,
-      line: b.line,
-      confidence: b.score >= 85 ? 'tinggi' : b.score >= 55 ? 'sedang' : 'rendah'
+function translateAuthError(err) {
+    const code = (err && err.code) ? err.code : '';
+    const map = {
+        'auth/invalid-email': 'Format email/username tidak valid.',
+        'auth/user-disabled': 'Akun dinonaktifkan.',
+        'auth/user-not-found': 'Username/email tidak terdaftar.',
+        'auth/wrong-password': 'Password salah.',
+        'auth/invalid-credential': 'Username/email atau password salah.',
+        'auth/invalid-login-credentials': 'Username/email atau password salah.',
+        'auth/too-many-requests': 'Terlalu banyak percobaan.',
+        'auth/network-request-failed': 'Koneksi internet bermasalah.',
+        'auth/missing-password': 'Password wajib diisi.'
     };
-  }
-
-  const all = extractAmounts(lines.join(' ')).filter(v => v >= 100);
-  if (all.length) {
-    return { total: Math.round(Math.max(...all)), label: 'perkiraan', line: '', confidence: 'rendah' };
-  }
-  return { total: 0, label: '', line: '', confidence: 'tidak terdeteksi' };
+    return map[code] || (err && err.message ? err.message : 'Gagal masuk.');
+}
+function showLoginScreen() {
+    document.body.classList.add('not-logged-in');
+    $('loginScreen').classList.add('show');
+    $('loginPassword').value = '';
+    $('loginError').textContent = '';
+}
+function hideLoginScreen() {
+    document.body.classList.remove('not-logged-in');
+    $('loginScreen').classList.remove('show');
+}
+function resetLoginButton() {
+    const btn = $('btnLogin');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Masuk';
 }
 
-function detectMerchant(text){
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  for (const l of lines.slice(0, 6)){
-    const clean = l.replace(/[^a-zA-Z0-9 &'.\-]/g, ' ').replace(/\s+/g, ' ').trim();
-    const letters = (clean.match(/[a-zA-Z]/g) || []).length;
-    if (letters >= 3 && clean.length >= 3 &&
-        !/^(jl|jalan|npwp|telp|tel|phone|no|invoice|struk|nota|kasir|tanggal|date|terima)\b/i.test(clean)) {
-      return clean.slice(0, 40);
-    }
-  }
-  return '';
-}
-
-/* =========================================================
-   4. STATE & RENDER
-   ========================================================= */
-let records = [];
-let loading  = true;
-
-const listEl = $('#list');
-
-function sortRecords(){
-  records.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
-}
-
-function render(){
-  if (loading){
-    listEl.innerHTML = '<div class="empty">Memuat data dari Firebase…</div>';
-    return;
-  }
-  if (!records.length){
-    listEl.innerHTML = '<div class="empty">Belum ada nota. Upload nota pertamamu di atas 👆</div>';
-  } else {
-    listEl.innerHTML = records.map(r => {
-      const perluCek = !r.total || r.confidence === 'rendah' || r.confidence === 'tidak terdeteksi';
-      return `
-      <div class="row" data-id="${esc(r.id)}">
-        <img class="thumb" src="${r.thumb || ''}" alt="">
-        <div class="info">
-          <div class="merchant" contenteditable="true" data-field="merchant" spellcheck="false">${esc(r.merchant || 'Tanpa nama')}</div>
-          <div class="meta">
-            <span>${fmtDate(r.tanggal)}</span>
-            ${r.label ? `<span>• ${esc(r.label)}</span>` : ''}
-            ${perluCek ? '<span class="chip warn">cek manual</span>' : ''}
-          </div>
-        </div>
-        <div class="amount" contenteditable="true" data-field="total" spellcheck="false">${fmtRp(r.total)}</div>
-        <button class="del" title="Hapus">✕</button>
-      </div>`;
-    }).join('');
-  }
-  updateStats();
-}
-
-function updateStats(){
-  const total = records.reduce((a, b) => a + (Number(b.total) || 0), 0);
-  $('#statTotal').textContent = fmtRp(total);
-  $('#statCount').textContent = records.length;
-}
-
-/* =========================================================
-   5. SINKRONISASI FIREBASE (real-time)
-   ========================================================= */
-notaRef.on('value', snap => {
-  const val = snap.val() || {};
-  records = Object.values(val).filter(r => r && r.id);
-  sortRecords();
-  loading = false;
-  render();
-}, err => {
-  console.error('[Firebase]', err);
-  loading = false;
-  toast('Gagal memuat data Firebase: ' + err.message, 'err');
-  render();
+$('togglePassword').addEventListener('click', function () {
+    const inp = $('loginPassword');
+    const icon = this.querySelector('i');
+    if (inp.type === 'password') { inp.type='text'; icon.className='fas fa-eye-slash'; }
+    else { inp.type='password'; icon.className='fas fa-eye'; }
 });
-
-/* =========================================================
-   6. EDIT INLINE (langsung tersimpan ke Firebase)
-   ========================================================= */
-listEl.addEventListener('focusin', e => {
-  const el = e.target.closest('[data-field]');
-  if (!el) return;
-  const row = el.closest('.row');
-  const rec = records.find(r => r.id === row.dataset.id);
-  if (!rec) return;
-  if (el.dataset.field === 'total') el.textContent = String(rec.total || 0);
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const sel = getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
+$('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = $('btnLogin');
+    const errBox = $('loginError');
+    const email = usernameToEmail($('loginUsername').value);
+    const pass = $('loginPassword').value;
+    errBox.textContent = '';
+    if (!email || !pass) { errBox.textContent = 'Username dan password wajib diisi.'; return; }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span> Memproses...';
+    try { await auth.signInWithEmailAndPassword(email, pass); }
+    catch (err) { errBox.textContent = translateAuthError(err); resetLoginButton(); }
 });
-
-listEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.matches('[contenteditable]')) { e.preventDefault(); e.target.blur(); }
-});
-
-listEl.addEventListener('focusout', e => {
-  const el = e.target.closest('[data-field]');
-  if (!el) return;
-  const row = el.closest('.row');
-  const rec = records.find(r => r.id === row.dataset.id);
-  if (!rec) return;
-
-  if (el.dataset.field === 'total'){
-    const newTotal = Math.round(parseAngka(el.textContent) || 0);
-    if (newTotal === rec.total) { el.textContent = fmtRp(rec.total); return; }
-    notaRef.child(rec.id).update({ total: newTotal })
-      .catch(err => toast('Gagal simpan total: ' + err.message, 'err'));
-  } else {
-    const newName = el.textContent.trim().slice(0, 60) || 'Tanpa nama';
-    if (newName === rec.merchant) return;
-    notaRef.child(rec.id).update({ merchant: newName })
-      .catch(err => toast('Gagal simpan nama: ' + err.message, 'err'));
-  }
-});
-
-/* Hapus satu */
-listEl.addEventListener('click', e => {
-  const btn = e.target.closest('.del');
-  if (!btn) return;
-  const row = btn.closest('.row');
-  if (!confirm('Hapus nota ini?')) return;
-  notaRef.child(row.dataset.id).remove()
-    .then(() => toast('Nota dihapus', 'ok'))
-    .catch(err => toast('Gagal hapus: ' + err.message, 'err'));
-});
-
-/* =========================================================
-   7. TOAST & PROGRESS
-   ========================================================= */
-let toastTimer;
-function toast(msg, type = ''){
-  const t = $('#toast');
-  t.textContent = msg;
-  t.className = 'show ' + type;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.className = '', 2800);
-}
-
-function setProgress(p, status){
-  if (p !== null && p !== undefined) $('#barFill').style.width = Math.round(p * 100) + '%';
-  if (status) $('#procSub').textContent = status;
-}
-function showProc(show){
-  $('#procCard').hidden = !show;
-  if (show) $('#barFill').style.width = '0%';
-}
-
-/* =========================================================
-   8. OCR
-   ========================================================= */
-let workerPromise = null;
-
-function createWorkerSafe(){
-  const logger = m => {
-    if (m.status === 'recognizing text') setProgress(m.progress, 'membaca teks…');
-    else if (m.status) setProgress(null, m.status.replace(/_/g, ' '));
-  };
-  return Tesseract
-    .createWorker(['ind', 'eng'], 1, { logger })
-    .catch(() => Tesseract.createWorker('eng', 1, { logger }));
-}
-function getWorker(){
-  if (!workerPromise){
-    workerPromise = createWorkerSafe().catch(err => { workerPromise = null; throw err; });
-  }
-  return workerPromise;
-}
-
-function readAsDataURL(file){
-  return new Promise((res, rej) => {
-    const fr = new FileReader();
-    fr.onload = () => res(fr.result);
-    fr.onerror = rej;
-    fr.readAsDataURL(file);
-  });
-}
-function loadImg(src){
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => res(img);
-    img.onerror = rej;
-    img.src = src;
-  });
-}
-
-async function preprocess(dataUrl){
-  const img = await loadImg(dataUrl);
-  const target = Math.min(2000, Math.max(1200, img.width));
-  const scale  = target / img.width;
-  const c = document.createElement('canvas');
-  c.width  = Math.round(img.width  * scale);
-  c.height = Math.round(img.height * scale);
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  const d = ctx.getImageData(0, 0, c.width, c.height);
-  const px = d.data;
-  for (let i = 0; i < px.length; i += 4){
-    let g = 0.299 * px[i] + 0.587 * px[i+1] + 0.114 * px[i+2];
-    g = Math.max(0, Math.min(255, (g - 128) * 1.25 + 128));
-    px[i] = px[i+1] = px[i+2] = g;
-  }
-  ctx.putImageData(d, 0, 0);
-  return c.toDataURL('image/jpeg', 0.9);
-}
-
-async function makeThumb(src, max = 100){
-  try {
-    const img = await loadImg(src);
-    const s = Math.min(1, max / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width  = Math.max(1, Math.round(img.width  * s));
-    c.height = Math.max(1, Math.round(img.height * s));
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.55);
-  } catch { return ''; }
-}
-
-/* =========================================================
-   9. PROSES FILE → OCR → SIMPAN KE FIREBASE
-   ========================================================= */
-async function processOne(file){
-  setProgress(0.05, 'menyiapkan gambar…');
-  const original = await readAsDataURL(file);
-  const thumb    = await makeThumb(original);
-  const prepared = await preprocess(original).catch(() => original);
-
-  setProgress(0.15, 'memuat mesin OCR…');
-  const worker = await getWorker();
-  const { data } = await worker.recognize(prepared);
-  const text = data.text || '';
-
-  const hasil    = detectTotal(text);
-  const merchant = detectMerchant(text) || file.name.replace(/\.[^.]+$/, '');
-
-  const rec = {
-    id:         Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-    tanggal:    new Date().toISOString(),
-    merchant,
-    total:      hasil.total,
-    label:      hasil.label,
-    confidence: hasil.confidence,
-    sumber:     hasil.line || '',
-    thumb
-  };
-
-  await notaRef.child(rec.id).set(rec);   // ← langsung tercatat di Firebase
-  return rec;
-}
-
-async function handleFiles(files){
-  const arr = [...files].filter(f => f.type.startsWith('image/'));
-  if (!arr.length) { toast('Pilih file gambar nota ya', 'err'); return; }
-
-  showProc(true);
-  let ok = 0, totalTercatat = 0;
-
-  for (let i = 0; i < arr.length; i++){
-    $('#procTitle').textContent = `Membaca nota ${i + 1}/${arr.length}…`;
-    setProgress(0, 'memulai…');
+$('linkLupaPassword').addEventListener('click', async function (e) {
+    e.preventDefault();
+    const input = prompt('Masukkan username atau email untuk reset password:');
+    if (!input) return;
     try {
-      const rec = await processOne(arr[i]);
-      ok++;
-      totalTercatat += rec.total || 0;
-    } catch (err){
-      console.error(err);
-      toast('Gagal proses ' + arr[i].name + ': ' + err.message, 'err');
+        await auth.sendPasswordResetEmail(usernameToEmail(input));
+        toast('Link reset dikirim.');
+    } catch (err) { toast(translateAuthError(err), true); }
+});
+$('btnLogout').addEventListener('click', function () {
+    if (confirm('Keluar dari aplikasi Nota Kita?')) {
+        auth.signOut().catch(err => toast('Gagal keluar: ' + err.message, true));
     }
-  }
+});
+auth.onAuthStateChanged(function (user) {
+    currentUser = user;
+    if (user) {
+        hideLoginScreen(); resetLoginButton();
+        $('headerUserEmail').textContent = user.email || '';
+        $('loginPassword').value = '';
+        if (!appStarted) { appStarted = true; loadNota(); } else { loadNota(); }
+    } else {
+        $('headerUserEmail').textContent = '';
+        showLoginScreen();
+    }
+});
 
-  showProc(false);
-  if (ok) toast(`${ok} nota tersimpan · ${fmtRp(totalTercatat)}`, 'ok');
+/* ======================================================================
+   IMAGE COMPRESS
+   ====================================================================== */
+function compressImage(file, maxDim = 1400, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                let w = img.width, h = img.height;
+                if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => reject(new Error('Gambar tidak valid'));
+            img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+    });
 }
 
-/* =========================================================
-   10. EVENT BINDING
-   ========================================================= */
-$('#pickBtn').addEventListener('click', e => { e.stopPropagation(); $('#fileInput').click(); });
-$('#camBtn').addEventListener('click',  e => { e.stopPropagation(); $('#camInput').click(); });
-$('#fileInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
-$('#camInput').addEventListener('change',  e => { handleFiles(e.target.files); e.target.value = ''; });
+/* ======================================================================
+   AMOUNT & TEXT PARSING (untuk OCR)
+   ====================================================================== */
+function parseAmount(str) {
+    if (str == null) return 0;
+    let s = String(str).replace(/rp\.?/gi, '').replace(/\s/g, '').trim();
+    if (!s) return 0;
+    const hasDot = s.includes('.');
+    const hasComma = s.includes(',');
+    if (hasDot && hasComma) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g,'').replace(',', '.');
+        else s = s.replace(/,/g,'');
+    } else if (hasDot) {
+        if (/^\d{1,3}(\.\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/\./g,'');
+    } else if (hasComma) {
+        if (/^\d{1,3}(,\d{3})+(,\d+)?$/.test(s)) s = s.replace(/,/g,'');
+        else s = s.replace(',', '.');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : Math.round(n);
+}
 
-const drop = $('#drop');
-drop.addEventListener('click', () => $('#fileInput').click());
-['dragenter','dragover'].forEach(ev =>
-  drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(ev =>
-  drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+function extractAmounts(text) {
+    if (!text) return [];
+    const re = /(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(text)) !== null) {
+        const n = parseAmount(m[1]);
+        if (n >= 50) out.push(n);   // abaikan qty kecil (1, 2, 3…)
+    }
+    return out;
+}
 
-document.addEventListener('paste', e => {
-  const items = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/'));
-  if (items.length) handleFiles(items.map(i => i.getAsFile()).filter(Boolean));
+/* Cari nilai total nota dari teks OCR */
+function detectTotal(text) {
+    if (!text) return 0;
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    // Prioritas: grand total > total bayar > total > jumlah
+    const strongPatterns = [
+        /grand\s*total/i,
+        /total\s*bayar/i,
+        /total\s*harga/i,
+        /total\s*jumlah/i,
+        /total\s*akhir/i,
+        /total\s*belanja/i,
+        /jumlah\s*total/i,
+        /total\s*transaksi/i,
+        /total\s*nota/i,
+    ];
+    const weakPatterns = [ /\btotal\b/i, /\bjumlah\b/i ];
+    const exclude = /sub\s*total|subtotal|diskon|discount|potongan|pajak|ppn|tax|vat|tunai|bayar\s*kembali|kembalian|kembali|cash|change|hemat|saving|bayar\s*awal|dp\b/i;
+
+    const candidates = [];   // { amount, score }
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (exclude.test(line)) continue;
+
+        let baseScore = -1;
+        for (let p = 0; p < strongPatterns.length; p++) {
+            if (strongPatterns[p].test(line)) { baseScore = 100 - p; break; }
+        }
+        if (baseScore < 0) {
+            for (let p = 0; p < weakPatterns.length; p++) {
+                if (weakPatterns[p].test(line)) { baseScore = 40 - p; break; }
+            }
+        }
+        if (baseScore < 0) continue;
+
+        let amounts = extractAmounts(line);
+        let lineBonus = 0;
+        if (amounts.length === 0 && i + 1 < lines.length) {
+            if (exclude.test(lines[i+1])) continue;
+            amounts = extractAmounts(lines[i+1]);
+            lineBonus = -5;
+        }
+        if (amounts.length === 0 && i + 2 < lines.length) {
+            if (exclude.test(lines[i+2])) continue;
+            amounts = extractAmounts(lines[i+2]);
+            lineBonus = -10;
+        }
+        if (amounts.length === 0) continue;
+
+        const amt = Math.max(...amounts);
+        candidates.push({ amount: amt, score: baseScore + lineBonus + (i / lines.length) });
+    }
+
+    if (candidates.length === 0) return 0;
+
+    // Skor tertinggi menang; jika skor setara, ambil nilai terbesar
+    candidates.sort((a, b) => (b.score - a.score) || (b.amount - a.amount));
+    return candidates[0].amount;
+}
+
+/* Cari nilai dengan kata kunci tertentu */
+function detectByKeywords(text, keywords, excludeKeywords) {
+    if (!text) return 0;
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const exclude = excludeKeywords ? new RegExp(excludeKeywords, 'i') : null;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (exclude && exclude.test(line)) continue;
+        if (keywords.test(line)) {
+            let amounts = extractAmounts(line);
+            if (amounts.length === 0 && i + 1 < lines.length) amounts = extractAmounts(lines[i+1]);
+            if (amounts.length > 0) return Math.max(...amounts);
+        }
+    }
+    return 0;
+}
+
+/* Deteksi item: pola jelas "qty x harga" atau 3+ angka per baris */
+function detectItems(text) {
+    if (!text) return [];
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const skip = /total|sub\s*total|subtotal|diskon|discount|potongan|pajak|ppn|tax|vat|tunai|bayar|cash|kembali|kembalian|change|kasir|npwp|telp|telpon|jl\.|alamat|terima\s*kasih|thanks|tanggal|no\.?\s*nota|invoice/i;
+    const items = [];
+
+    for (const line of lines) {
+        if (skip.test(line)) continue;
+        if (line.length < 5) continue;
+        const amounts = extractAmounts(line);
+        if (amounts.length === 0) continue;
+
+        // Ambil nama dari awal baris (minimal 2 karakter, huruf)
+        const nameMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\-\.&'%\/\(\)]{1,60}?)(?=\s{2,}|\s*[=:]\s*|\s+\d+\s*[xX×*]|\s+[0-9]{3,}|$)/);
+        if (!nameMatch) continue;
+        const nama = nameMatch[1].trim().replace(/\s+/g,' ');
+        if (nama.length < 2) continue;
+
+        let qty = 1, harga = 0, sub = 0;
+        const qtyMatch = line.match(/(\d+(?:[.,]\d+)?)\s*[xX×*]\s*([0-9.,\s]+)/);
+        if (qtyMatch) {
+            qty = parseFloat(qtyMatch[1].replace(',', '.')) || 1;
+            harga = parseAmount(qtyMatch[2]);
+            sub = qty * harga;
+            const last = amounts[amounts.length - 1];
+            if (last > 0 && Math.abs(last - sub) <= Math.max(1, sub * 0.05)) sub = last;
+        } else if (amounts.length >= 3) {
+            // nama ... qty harga subtotal
+            sub = amounts[amounts.length - 1];
+            harga = amounts[amounts.length - 2];
+            qty = harga > 0 ? Math.max(1, Math.round(sub / harga)) : 1;
+        } else if (amounts.length === 2) {
+            // nama harga subtotal (qty=1)
+            harga = amounts[0];
+            sub = amounts[1];
+            qty = 1;
+            if (sub < harga) continue;
+        } else {
+            continue;
+        }
+
+        if (sub > 0 && harga > 0) {
+            items.push({ nama, qty, harga, subtotal: sub });
+        }
+    }
+    return items;
+}
+
+/* Parser lengkap */
+function parseReceipt(text) {
+    const total = detectTotal(text);
+    const subtotal = detectByKeywords(text, /sub\s*total/i);
+    const diskon = detectByKeywords(text, /diskon|discount|potongan/i);
+    const pajak = detectByKeywords(text, /pajak|ppn|tax|vat/i);
+    const pctMatch = text.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    const pajakPersen = pctMatch ? parseFloat(pctMatch[1].replace(',', '.')) : 0;
+    const items = detectItems(text);
+    return { total, subtotal, diskon, pajak, pajakPersen, items };
+}
+
+/* ======================================================================
+   OCR (TESSERACT)
+   ====================================================================== */
+async function runOCR(dataUrl) {
+    if (typeof Tesseract === 'undefined') {
+        toast('Library OCR belum termuat. Periksa koneksi internet.', true);
+        return null;
+    }
+    $('ocrProgress').style.display = 'block';
+    $('ocrProgressFill').style.width = '0%';
+    $('ocrProgressText').textContent = 'Memuat mesin OCR...';
+
+    try {
+        const result = await Tesseract.recognize(dataUrl, 'ind+eng', {
+            logger: m => {
+                if (m.status === 'loading tesseract core') {
+                    $('ocrProgressText').textContent = 'Memuat mesin OCR...';
+                } else if (m.status === 'initializing tesseract') {
+                    $('ocrProgressText').textContent = 'Inisialisasi mesin...';
+                } else if (m.status === 'loading language traineddata') {
+                    $('ocrProgressText').textContent = 'Memuat data bahasa (sekali saja)...';
+                } else if (m.status === 'initializing api') {
+                    $('ocrProgressText').textContent = 'Menyiapkan API...';
+                } else if (m.status === 'recognizing text') {
+                    const pct = Math.round((m.progress || 0) * 100);
+                    $('ocrProgressFill').style.width = pct + '%';
+                    $('ocrProgressText').textContent = 'Membaca teks nota... ' + pct + '%';
+                }
+            }
+        });
+
+        const text = (result && result.data && result.data.text) || '';
+        const parsed = parseReceipt(text);
+
+        $('ocrProgressFill').style.width = '100%';
+        $('ocrProgressText').textContent = 'Selesai membaca.';
+        setTimeout(() => { $('ocrProgress').style.display = 'none'; }, 700);
+
+        return { text, ...parsed };
+    } catch (err) {
+        console.error('OCR error:', err);
+        $('ocrProgress').style.display = 'none';
+        toast('Gagal memproses OCR: ' + (err.message || 'error'), true);
+        return null;
+    }
+}
+
+/* ======================================================================
+   FORM: ITEM ROWS & AUTO CALC
+   ====================================================================== */
+function tambahItemRow(item) {
+    item = item || { nama: '', qty: 1, harga: 0 };
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+        <input class="item-nama" placeholder="Nama barang" value="${escapeHtml(item.nama)}" />
+        <input class="item-qty" type="number" min="0" step="any" value="${item.qty || ''}" placeholder="1" />
+        <input class="item-harga" type="number" min="0" step="any" value="${item.harga || ''}" placeholder="0" />
+        <span class="item-subtotal">Rp 0</span>
+        <button type="button" class="btn-hapus-item" title="Hapus item"><i class="fas fa-times"></i></button>
+    `;
+    $('itemsContainer').appendChild(row);
+    hitungTotal();
+    return row;
+}
+
+function hitungTotal() {
+    let subtotal = 0;
+    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        const harga = parseFloat(row.querySelector('.item-harga').value) || 0;
+        const sub = qty * harga;
+        row.querySelector('.item-subtotal').textContent = rupiah(sub);
+        subtotal += sub;
+    });
+
+    let diskon = parseFloat($('inpDiskon').value) || 0;
+    if (diskon < 0) diskon = 0;
+    if (diskon > subtotal) diskon = subtotal;
+
+    let pajakPct = parseFloat($('inpPajak').value) || 0;
+    if (pajakPct < 0) pajakPct = 0;
+    if (pajakPct > 100) pajakPct = 100;
+
+    const dasar = subtotal - diskon;
+    const pajak = dasar * pajakPct / 100;
+    const total = dasar + pajak;
+
+    $('sumSubtotal').textContent = rupiah(subtotal);
+    $('sumDiskon').textContent = '− ' + rupiah(diskon);
+    $('sumPajak').textContent = rupiah(pajak);
+    $('sumTotal').textContent = rupiah(total);
+}
+
+$('itemsContainer').addEventListener('input', hitungTotal);
+$('itemsContainer').addEventListener('click', function (e) {
+    const btn = e.target.closest('.btn-hapus-item');
+    if (!btn) return;
+    const rows = document.querySelectorAll('#itemsContainer .item-row');
+    if (rows.length <= 1) {
+        const row = btn.closest('.item-row');
+        row.querySelector('.item-nama').value = '';
+        row.querySelector('.item-qty').value = '';
+        row.querySelector('.item-harga').value = '';
+        hitungTotal();
+        return;
+    }
+    btn.closest('.item-row').remove();
+    hitungTotal();
+});
+$('btnTambahItem').addEventListener('click', () => tambahItemRow());
+$('inpDiskon').addEventListener('input', hitungTotal);
+$('inpPajak').addEventListener('input', hitungTotal);
+
+/* ======================================================================
+   FOTO + AUTO OCR
+   ====================================================================== */
+$('fotoDrop').addEventListener('click', () => $('inpFotoNota').click());
+
+$('inpFotoNota').addEventListener('change', async function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast('File harus berupa gambar.', true); return; }
+    try {
+        $('fotoDrop').innerHTML = '<span class="loading-spinner"></span> Mengompres gambar...';
+        pendingFoto = await compressImage(file);
+        renderFotoPreview();
+        $('btnScanNota').style.display = 'flex';
+        // AUTO JALANKAN OCR
+        setTimeout(() => runAutoOCR(), 250);
+    } catch (err) {
+        console.error(err);
+        toast('Gagal memproses gambar.', true);
+        resetFotoDrop();
+    }
+    this.value = '';
 });
 
-/* Export CSV */
-$('#exportBtn').addEventListener('click', () => {
-  if (!records.length) { toast('Belum ada data untuk diexport', 'err'); return; }
-  const rows = [['Tanggal','Merchant','Total','Sumber Baris']];
-  records.forEach(r => rows.push([
-    new Date(r.tanggal).toLocaleString('id-ID'),
-    r.merchant || '',
-    r.total || 0,
-    r.sumber || ''
-  ]));
-  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `nota-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast('CSV berhasil diunduh', 'ok');
+function resetFotoDrop() {
+    $('fotoDrop').innerHTML = '<i class="fas fa-camera"></i>Klik untuk pilih gambar nota — total akan dideteksi otomatis';
+}
+function renderFotoPreview() {
+    if (pendingFoto) {
+        $('fotoPreviewImg').src = pendingFoto;
+        $('fotoPreviewWrap').style.display = 'block';
+        resetFotoDrop();
+    } else {
+        $('fotoPreviewImg').src = '';
+        $('fotoPreviewWrap').style.display = 'none';
+        $('btnScanNota').style.display = 'none';
+        resetFotoDrop();
+    }
+}
+
+$('btnHapusFoto').addEventListener('click', function () {
+    pendingFoto = '';
+    detectedTotal = 0;
+    detectedItems = [];
+    lastOCR = null;
+    ocrAutoApplied = false;
+    $('ocrResult').style.display = 'none';
+    $('ocrProgress').style.display = 'none';
+    renderFotoPreview();
 });
 
-/* Hapus semua */
-$('#clearBtn').addEventListener('click', () => {
-  if (!records.length) return;
-  if (!confirm(`Hapus SEMUA ${records.length} nota dari Firebase? Tindakan ini tidak bisa dibatalkan.`)) return;
-  notaRef.remove()
-    .then(() => toast('Semua nota dihapus', 'ok'))
-    .catch(err => toast('Gagal hapus semua: ' + err.message, 'err'));
+$('btnScanNota').addEventListener('click', async function () {
+    if (!pendingFoto) { toast('Pilih foto nota terlebih dahulu.', true); return; }
+    this.disabled = true;
+    this.innerHTML = '<span class="loading-spinner"></span> Memindai...';
+    await runAutoOCR({ force: true });
+    this.disabled = false;
+    this.innerHTML = '<i class="fas fa-magic"></i> Scan & Deteksi Nominal Otomatis';
 });
 
-/* Init */
-render();
+/* ======================================================================
+   AUTO OCR — jalankan + auto-fill form bila kosong
+   ====================================================================== */
+async function runAutoOCR(opts) {
+    opts = opts || {};
+    if (!pendingFoto) return;
+
+    $('ocrResult').style.display = 'none';
+    const ocr = await runOCR(pendingFoto);
+    if (!ocr) return;
+
+    lastOCR = ocr;
+    detectedTotal = ocr.total || 0;
+    detectedItems = ocr.items || [];
+
+    // Cek apakah form sudah berisi item
+    let hasItems = false;
+    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        if (row.querySelector('.item-nama').value.trim()) hasItems = true;
+    });
+
+    // AUTO-APPLY ke form (jika form kosong)
+    let applied = false;
+    if (!hasItems && (detectedItems.length > 0 || detectedTotal > 0)) {
+        if (detectedItems.length > 0) {
+            applyDetectedItems(detectedItems, /*silent*/true);
+            applied = true;
+        } else if (detectedTotal > 0) {
+            applyDetectedTotal(detectedTotal, /*silent*/true);
+            applied = true;
+        }
+    }
+    ocrAutoApplied = applied;
+
+    // Isi diskon & pajak jika terdeteksi
+    if (ocr.diskon > 0) {
+        const cur = parseFloat($('inpDiskon').value) || 0;
+        if (cur === 0) $('inpDiskon').value = ocr.diskon;
+    }
+    if (ocr.pajakPersen > 0) {
+        const cur = parseFloat($('inpPajak').value) || 0;
+        if (cur === 0) $('inpPajak').value = ocr.pajakPersen;
+    }
+    hitungTotal();
+
+    // Auto-isi nama toko dari baris pertama teks (heuristik)
+    if (!$('inpToko').value.trim() && ocr.text) {
+        const firstLine = ocr.text.split(/\r?\n/).map(l => l.trim()).filter(l => l && l.length > 2 && l.length < 60)[0];
+        if (firstLine && !/total|jumlah|struk|nota|kasir|tanggal/i.test(firstLine)) {
+            $('inpToko').value = firstLine.replace(/[^\w\s\-\.&']/g, '').trim().slice(0, 50);
+        }
+    }
+
+    // Isi tanggal dari teks (format dd/mm/yyyy atau yyyy-mm-dd)
+    if (!$('inpTglNota').value || $('inpTglNota').value === todayStr()) {
+        const tglM = ocr.text.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+        if (tglM) {
+            let d = parseInt(tglM[1]), m = parseInt(tglM[2]), y = parseInt(tglM[3]);
+            if (y < 100) y += 2000;
+            if (d <= 31 && m <= 12 && y >= 2000 && y <= 2100) {
+                $('inpTglNota').value = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            }
+        }
+    }
+
+    showOCRResult(ocr, applied);
+}
+
+/* ======================================================================
+   APPLY / SHOW OCR RESULT
+   ====================================================================== */
+function applyDetectedTotal(total, silent) {
+    if (!total || total <= 0) return;
+
+    let hasItems = false;
+    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        if (row.querySelector('.item-nama').value.trim()) hasItems = true;
+    });
+
+    if (hasItems && !silent) {
+        if (!confirm('Form sudah berisi item. Ganti dengan satu baris "Total Sesuai Nota" senilai ' + rupiah(total) + '?')) return;
+    }
+
+    $('itemsContainer').innerHTML = '';
+    tambahItemRow({ nama: 'Total Sesuai Nota', qty: 1, harga: total });
+    hitungTotal();
+    if (!silent) toast('Total diterapkan: ' + rupiah(total));
+}
+
+function applyDetectedItems(items, silent) {
+    if (!items || items.length === 0) return;
+
+    let hasItems = false;
+    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        if (row.querySelector('.item-nama').value.trim()) hasItems = true;
+    });
+
+    if (hasItems && !silent) {
+        if (!confirm('Ganti item di form dengan ' + items.length + ' item hasil deteksi?')) return;
+    }
+
+    $('itemsContainer').innerHTML = '';
+    items.forEach(it => tambahItemRow(it));
+    hitungTotal();
+    if (!silent) toast(items.length + ' item berhasil diisi otomatis.');
+}
+
+function showOCRResult(ocr, applied) {
+    const el = $('ocrResult');
+    el.style.display = 'block';
+
+    const noResult = !ocr.total && (!ocr.items || ocr.items.length === 0);
+
+    if (noResult) {
+        el.innerHTML = `
+            <div class="ocr-banner empty">
+                <div class="ocr-banner-head">
+                    <i class="fas fa-triangle-exclamation" style="color:#a1581c;"></i>
+                    <b style="color:#a1581c;">Tidak dapat mendeteksi nominal otomatis</b>
+                </div>
+                <div class="ocr-sub">Teks berhasil dibaca tetapi pola <code>TOTAL / JUMLAH</code> tidak ditemukan. Silakan isi manual di bawah.</div>
+                <div class="ocr-actions" style="margin-top:0.6rem;">
+                    <button type="button" class="btn-ocr-close" id="btnCloseOCR"><i class="fas fa-times"></i> Tutup</button>
+                </div>
+            </div>`;
+        $('btnCloseOCR').addEventListener('click', () => { el.style.display = 'none'; });
+        return;
+    }
+
+    const totalStr = ocr.total ? rupiah(ocr.total) : '—';
+    const itemInfo = (ocr.items && ocr.items.length) ? `${ocr.items.length} item terdeteksi` : 'Tidak ada item terdeteksi';
+    const appliedBadge = applied
+        ? `<span class="ocr-applied-badge"><i class="fas fa-check-circle"></i> Sudah diisi ke form</span>`
+        : '';
+
+    el.innerHTML = `
+        <div class="ocr-banner">
+            <div class="ocr-banner-head">
+                <i class="fas fa-magic"></i> <b>Deteksi Otomatis Berhasil</b>
+                ${appliedBadge}
+            </div>
+            <div class="ocr-total">
+                <span class="ocr-total-label">Total Nominal Nota</span>
+                <span class="ocr-total-value">${totalStr}</span>
+            </div>
+            <div class="ocr-info">
+                ${ocr.subtotal ? `Subtotal: ${rupiah(ocr.subtotal)} · ` : ''}
+                ${ocr.diskon ? `Diskon: ${rupiah(ocr.diskon)} · ` : ''}
+                ${ocr.pajak ? `Pajak: ${rupiah(ocr.pajak)} · ` : ''}
+                ${itemInfo}
+            </div>
+            <div class="ocr-actions">
+                ${ocr.total ? `<button type="button" class="btn-ocr-apply" id="btnApplyTotal"><i class="fas fa-check"></i> Gunakan Total ${rupiah(ocr.total)}</button>` : ''}
+                ${(ocr.items && ocr.items.length) ? `<button type="button" class="btn-ocr-items" id="btnApplyItems"><i class="fas fa-list"></i> Isi ${ocr.items.length} Item Otomatis</button>` : ''}
+                <button type="button" class="btn-ocr-close" id="btnCloseOCR"><i class="fas fa-times"></i> Abaikan</button>
+            </div>
+        </div>`;
+
+    const b1 = $('btnApplyTotal');
+    if (b1) b1.addEventListener('click', () => { applyDetectedTotal(ocr.total, false); showOCRResult(ocr, true); });
+    const b2 = $('btnApplyItems');
+    if (b2) b2.addEventListener('click', () => { applyDetectedItems(ocr.items, false); showOCRResult(ocr, true); });
+    $('btnCloseOCR').addEventListener('click', () => { el.style.display = 'none'; });
+}
+
+/* ======================================================================
+   LOAD DATA
+   ====================================================================== */
+async function loadNota() {
+    if (!currentUser) return;
+    $('notaGrid').innerHTML = '<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:0.6rem;">Memuat data nota...</div></div>';
+    try {
+        const snap = await notaRef.get();
+        dataNota = [];
+        snap.forEach(doc => {
+            const d = doc.data();
+            d.id = doc.id;
+            d.items = Array.isArray(d.items) ? d.items : [];
+            dataNota.push(d);
+        });
+        dataNota.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+        $('syncIndicator').innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Tersimpan di Cloud';
+        renderAll();
+    } catch (err) {
+        console.error(err);
+        $('notaGrid').innerHTML = '<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data. Periksa koneksi internet.</div>';
+        $('syncIndicator').innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Offline';
+    }
+}
+
+/* ======================================================================
+   RENDER
+   ====================================================================== */
+function getFilteredNota() {
+    const q = $('searchNota').value.toLowerCase().trim();
+    const bln = $('filterBulanNota').value;
+    return dataNota.filter(n => {
+        if (q) {
+            const hay = ((n.toko || '') + ' ' + (n.catatan || '')).toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        if (bln && !(n.tanggal || '').startsWith(bln)) return false;
+        return true;
+    });
+}
+
+function renderStats() {
+    const jumlah = dataNota.length;
+    const total = dataNota.reduce((s, n) => s + (Number(n.total) || 0), 0);
+    const auto = dataNota.filter(n => n.detectionStatus === 'auto').length;
+    $('statNota').textContent = jumlah;
+    $('statTotal').textContent = rupiah(total);
+    $('statRata').textContent = rupiah(jumlah ? total / jumlah : 0);
+    $('statAuto').textContent = auto;
+}
+
+function renderNotaGrid() {
+    renderedNota = getFilteredNota();
+    const grid = $('notaGrid');
+
+    if (renderedNota.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-receipt"></i>
+                <div style="font-weight:600;color:#2a445a;margin-bottom:0.3rem;">Belum ada nota</div>
+                <div style="font-size:0.85rem;">Klik <b>Tambah Nota</b> & unggah foto — total akan dideteksi otomatis.</div>
+            </div>`;
+        return;
+    }
+
+    grid.innerHTML = renderedNota.map(n => {
+        const thumb = n.fotoUrl
+            ? `<img src="${n.fotoUrl}" alt="${escapeHtml(n.toko)}" />`
+            : `<i class="fas fa-receipt"></i>`;
+        const autoBadge = n.detectionStatus === 'auto'
+            ? `<span class="auto-badge"><i class="fas fa-magic"></i> Auto</span>` : '';
+        const jmlItem = n.items ? n.items.length : 0;
+        return `
+            <div class="nota-card">
+                <div class="nota-thumb" data-open="${n.id}">${thumb}${autoBadge}</div>
+                <div class="nota-body">
+                    <div class="nota-toko">${escapeHtml(n.toko || 'Tanpa Nama')}</div>
+                    <div class="nota-meta">
+                        <span><i class="far fa-calendar-alt"></i> ${formatTanggal(n.tanggal)}</span>
+                        <span>·</span>
+                        <span><i class="fas fa-box"></i> ${jmlItem} item</span>
+                    </div>
+                    <div class="nota-total">${rupiah(n.total)}</div>
+                </div>
+                <div class="nota-actions">
+                    <button class="btn-mini detail" data-open="${n.id}"><i class="fas fa-eye"></i> Detail</button>
+                    <button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>
+                    <button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-open]').forEach(el => {
+        el.addEventListener('click', () => openDetail(el.dataset.open));
+    });
+    grid.querySelectorAll('[data-edit]').forEach(el => {
+        el.addEventListener('click', () => openFormNota(getNota(el.dataset.edit)));
+    });
+    grid.querySelectorAll('[data-hapus]').forEach(el => {
+        el.addEventListener('click', () => hapusNota(el.dataset.hapus));
+    });
+}
+
+function renderAll() {
+    renderStats();
+    renderNotaGrid();
+}
+function getNota(id) { return dataNota.find(n => n.id === id) || null; }
+
+/* ======================================================================
+   MODAL HELPERS
+   ====================================================================== */
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('mousedown', e => { if (e.target === ov) ov.classList.remove('show'); });
+});
+
+/* ======================================================================
+   FORM OPEN (TAMBAH / EDIT)
+   ====================================================================== */
+function openFormNota(nota) {
+    editingId = nota ? nota.id : null;
+    $('modalNotaTitle').textContent = nota ? 'Edit Nota' : 'Tambah Nota';
+    $('inpToko').value = nota ? (nota.toko || '') : '';
+    $('inpTglNota').value = nota ? (nota.tanggal || todayStr()) : todayStr();
+    $('inpCatatan').value = nota ? (nota.catatan || '') : '';
+    $('inpDiskon').value = nota ? (nota.diskon || 0) : 0;
+    $('inpPajak').value = nota ? (nota.pajakPersen || 0) : 0;
+    pendingFoto = nota ? (nota.fotoUrl || '') : '';
+    detectedTotal = nota ? (nota.detectedTotal || 0) : 0;
+    detectedItems = [];
+    lastOCR = nota && nota.ocrText ? { text: nota.ocrText } : null;
+    ocrAutoApplied = false;
+    $('ocrResult').style.display = 'none';
+    $('ocrProgress').style.display = 'none';
+
+    renderFotoPreview();
+    if (pendingFoto) $('btnScanNota').style.display = 'flex';
+
+    $('itemsContainer').innerHTML = '';
+    const items = (nota && nota.items && nota.items.length) ? nota.items : [{ nama: '', qty: 1, harga: 0 }];
+    items.forEach(it => tambahItemRow(it));
+
+    hitungTotal();
+    openModal('modalNota');
+}
+
+$('btnTambahNota').addEventListener('click', () => openFormNota(null));
+
+/* ======================================================================
+   SIMPAN NOTA (mencatat detectedTotal)
+   ====================================================================== */
+$('btnSimpanNota').addEventListener('click', async function () {
+    const toko = $('inpToko').value.trim();
+    const tanggal = $('inpTglNota').value;
+    const catatan = $('inpCatatan').value.trim();
+
+    if (!toko) { toast('Nama toko wajib diisi.', true); $('inpToko').focus(); return; }
+    if (!tanggal) { toast('Tanggal wajib diisi.', true); $('inpTglNota').focus(); return; }
+
+    const items = [];
+    let valid = true;
+    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        const nama = row.querySelector('.item-nama').value.trim();
+        const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        const harga = parseFloat(row.querySelector('.item-harga').value) || 0;
+        if (!nama && qty === 0 && harga === 0) return;
+        if (!nama || qty <= 0) valid = false;
+        items.push({ nama, qty, harga, subtotal: qty * harga });
+    });
+
+    if (!valid) { toast('Setiap item harus punya nama & qty > 0.', true); return; }
+
+    // AUTO-RECORD: jika item kosong tapi OCR mendeteksi total → catat sebagai item
+    if (items.length === 0 && detectedTotal > 0) {
+        items.push({ nama: 'Total Sesuai Nota (Auto)', qty: 1, harga: detectedTotal, subtotal: detectedTotal });
+        toast('Total terdeteksi otomatis dicatat sebagai item.');
+    }
+
+    if (items.length === 0) { toast('Tambahkan minimal 1 item atau unggah foto agar total terdeteksi.', true); return; }
+
+    const subtotal = items.reduce((s, i) => s + i.subtotal, 0);
+    let diskon = parseFloat($('inpDiskon').value) || 0;
+    if (diskon < 0) diskon = 0;
+    if (diskon > subtotal) diskon = subtotal;
+    let pajakPct = parseFloat($('inpPajak').value) || 0;
+    if (pajakPct < 0) pajakPct = 0;
+    if (pajakPct > 100) pajakPct = 100;
+    const pajak = (subtotal - diskon) * pajakPct / 100;
+    const total = subtotal - diskon + pajak;
+
+    const payload = {
+        toko, tanggal, catatan,
+        items, subtotal, diskon, pajakPersen: pajakPct, pajak, total,
+        fotoUrl: pendingFoto || '',
+        // === MENCATAT HASIL DETEKSI OCR ===
+        detectedTotal: detectedTotal || 0,
+        detectionStatus: detectedTotal > 0 ? 'auto' : 'manual',
+        ocrText: lastOCR && lastOCR.text ? lastOCR.text.substring(0, 5000) : '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span> Menyimpan...';
+
+    try {
+        if (editingId) {
+            await notaRef.doc(editingId).update(payload);
+            toast('Nota diperbarui.');
+        } else {
+            payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            await notaRef.add(payload);
+            toast('Nota tersimpan.');
+        }
+        closeModal('modalNota');
+        await loadNota();
+    } catch (err) {
+        console.error(err);
+        toast('Gagal menyimpan: ' + err.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan';
+    }
+});
+
+/* ======================================================================
+   DETAIL NOTA
+   ====================================================================== */
+function openDetail(id) {
+    const n = getNota(id);
+    if (!n) return;
+    currentDetailId = id;
+
+    const itemsHtml = (n.items || []).map((it, i) => `
+        <tr>
+            <td style="text-align:center;color:#7b8fa5;">${i+1}</td>
+            <td>${escapeHtml(it.nama || '-')}</td>
+            <td class="num">${it.qty}</td>
+            <td class="num">${rupiah(it.harga)}</td>
+            <td class="num">${rupiah(it.subtotal != null ? it.subtotal : it.qty * it.harga)}</td>
+        </tr>`).join('');
+
+    const fotoHtml = n.fotoUrl ? `<img src="${n.fotoUrl}" class="receipt-img" alt="Foto nota" />` : '';
+
+    const detectionHtml = n.detectedTotal
+        ? `<div class="detection-info">
+              <i class="fas fa-magic"></i>
+              Total terdeteksi OCR: <b>${rupiah(n.detectedTotal)}</b>
+              ${Math.abs((n.detectedTotal || 0) - (n.total || 0)) > 1
+                  ? `<span style="color:#a1581c;">· berbeda dengan total dihitung (${rupiah(n.total)})</span>`
+                  : `<span style="color:#1c5f4e;">· cocok ✓</span>`}
+           </div>`
+        : '';
+
+    $('detailNotaContent').innerHTML = `
+        <div class="receipt">
+            <div class="receipt-head">
+                <h2>${escapeHtml(n.toko || 'Tanpa Nama')}</h2>
+                <div class="tgl"><i class="far fa-calendar-alt"></i> ${formatTanggal(n.tanggal)}</div>
+            </div>
+            ${fotoHtml}
+            ${detectionHtml}
+            <table style="margin-top:0.9rem;">
+                <thead>
+                    <tr>
+                        <th style="width:34px;">#</th>
+                        <th>Barang</th>
+                        <th style="text-align:right;">Qty</th>
+                        <th style="text-align:right;">Harga</th>
+                        <th style="text-align:right;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>${itemsHtml || '<tr><td colspan="5" style="text-align:center;color:#7b8fa5;">Tidak ada item</td></tr>'}</tbody>
+            </table>
+            <div style="margin-top:1rem;">
+                <div class="sum-row"><span>Subtotal</span><span>${rupiah(n.subtotal)}</span></div>
+                <div class="sum-row"><span>Diskon</span><span>− ${rupiah(n.diskon)}</span></div>
+                <div class="sum-row"><span>Pajak (${n.pajakPersen || 0}%)</span><span>${rupiah(n.pajak)}</span></div>
+                <div class="sum-row grand"><span>TOTAL</span><span>${rupiah(n.total)}</span></div>
+            </div>
+            ${n.catatan ? `<div class="catatan"><b>Catatan:</b> ${escapeHtml(n.catatan)}</div>` : ''}
+        </div>
+    `;
+
+    openModal('modalDetailNota');
+}
+
+$('btnDetailPDF').addEventListener('click', function () {
+    const n = getNota(currentDetailId);
+    if (!n) return;
+    if (typeof html2pdf === 'undefined') { toast('Library PDF belum termuat.', true); return; }
+    const filename = 'Nota-' + (n.toko || 'nota').replace(/[^\w\-]+/g, '_') + '-' + (n.tanggal || '') + '.pdf';
+    html2pdf().set({
+        margin: 10, filename,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from($('detailNotaContent')).save().catch(err => {
+        console.error(err); toast('Gagal membuat PDF.', true);
+    });
+});
+
+$('btnDetailEdit').addEventListener('click', function () {
+    const n = getNota(currentDetailId);
+    if (!n) return;
+    closeModal('modalDetailNota');
+    openFormNota(n);
+});
+
+$('btnDetailHapus').addEventListener('click', function () {
+    if (currentDetailId) hapusNota(currentDetailId, true);
+});
+
+/* ======================================================================
+   HAPUS
+   ====================================================================== */
+async function hapusNota(id, fromDetail) {
+    const n = getNota(id);
+    if (!n) return;
+    if (!confirm(`Hapus nota "${n.toko}" tanggal ${formatTanggal(n.tanggal)}?`)) return;
+    try {
+        await notaRef.doc(id).delete();
+        if (fromDetail) closeModal('modalDetailNota');
+        toast('Nota dihapus.');
+        await loadNota();
+    } catch (err) {
+        console.error(err);
+        toast('Gagal menghapus: ' + err.message, true);
+    }
+}
+
+/* ======================================================================
+   FILTER & EXPORT
+   ====================================================================== */
+$('searchNota').addEventListener('input', renderNotaGrid);
+$('filterBulanNota').addEventListener('change', renderNotaGrid);
+
+$('btnExportExcel').addEventListener('click', function () {
+    if (renderedNota.length === 0) { toast('Tidak ada data untuk diexport.', true); return; }
+    const rows = [['No','Nama Toko','Tanggal','Jumlah Item','Subtotal','Diskon','Pajak','Total','Total Terdeteksi OCR','Status Deteksi','Catatan']];
+    renderedNota.forEach((n, i) => {
+        rows.push([
+            i + 1, n.toko || '', n.tanggal || '',
+            (n.items || []).length,
+            Number(n.subtotal) || 0,
+            Number(n.diskon) || 0,
+            Number(n.pajak) || 0,
+            Number(n.total) || 0,
+            Number(n.detectedTotal) || 0,
+            n.detectionStatus || 'manual',
+            n.catatan || ''
+        ]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:5},{wch:26},{wch:13},{wch:12},{wch:14},{wch:12},{wch:12},{wch:14},{wch:16},{wch:12},{wch:28}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Daftar Nota');
+    XLSX.writeFile(wb, 'Daftar-Nota-' + todayStr() + '.xlsx');
+    toast('File Excel diunduh.');
+});
+
+/* ======================================================================
+   NAVIGASI
+   ====================================================================== */
+document.querySelectorAll('.sidebar-menu .menu-item').forEach(item => {
+    item.addEventListener('click', function () {
+        document.querySelectorAll('.sidebar-menu .menu-item').forEach(m => m.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        const target = $(this.dataset.tab);
+        if (target) target.classList.add('active');
+        const title = this.innerText.trim();
+        document.querySelector('.page-title').innerHTML =
+            (this.dataset.tab === 'tab-nota'
+                ? '<i class="fas fa-file-invoice"></i> '
+                : '<i class="fas fa-circle-info"></i> ') + escapeHtml(title);
+        $('sidebar').classList.remove('open');
+        $('sidebarOverlay').classList.remove('show');
+    });
+});
+$('hamburgerBtn').addEventListener('click', () => {
+    $('sidebar').classList.toggle('open');
+    $('sidebarOverlay').classList.toggle('show');
+});
+$('sidebarOverlay').addEventListener('click', () => {
+    $('sidebar').classList.remove('open');
+    $('sidebarOverlay').classList.remove('show');
+});
+
+$('inpTglNota').value = todayStr();
 </script>
 </body>
 </html>
