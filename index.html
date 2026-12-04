@@ -52,6 +52,8 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .sidebar-brand i{font-size:1.9rem;color:#5bc0a8}
 .sidebar-brand h2{font-size:1.15rem;font-weight:600}
 .rt-badge{font-size:.62rem;background:rgba(91,192,168,.25);padding:.13rem .65rem;border-radius:40px;color:#5bc0a8;margin-top:3px;display:inline-block}
+.role-badge{font-size:.58rem;background:rgba(231,76,60,.25);padding:.1rem .55rem;border-radius:40px;color:#ff8a80;margin-top:3px;display:inline-block;margin-left:4px;font-weight:700}
+.role-badge.admin{background:rgba(39,174,96,.25);color:#7de8a4}
 .sidebar-menu{flex:1;display:flex;flex-direction:column;gap:3px}
 .menu-label{font-size:.65rem;text-transform:uppercase;color:rgba(255,255,255,.35);letter-spacing:1px;padding:.7rem .55rem .25rem;font-weight:600}
 .menu-item{display:flex;align-items:center;gap:12px;padding:.6rem .85rem;border-radius:11px;color:rgba(255,255,255,.7);cursor:pointer;font-weight:500;font-size:.85rem;border:none;background:transparent;width:100%;text-align:left}
@@ -70,8 +72,13 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .user-info{display:flex;align-items:center;gap:9px;background:#fff;padding:.28rem .9rem .28rem .6rem;border-radius:60px;box-shadow:0 2px 8px rgba(0,0,0,.06);flex-shrink:0}
 .user-info>i{font-size:1.15rem;color:#2a7f6e;background:#e2f0ee;padding:4px;border-radius:50%}
 .user-email{font-size:.68rem;color:#6a7e94;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-admin-badge{font-size:.58rem;background:#27ae60;color:#fff;padding:.1rem .5rem;border-radius:40px;font-weight:700;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .btn-logout{background:#fdecea;border:none;color:#c0392b;width:30px;height:30px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .hamburger{display:none;background:none;border:none;font-size:1.4rem;color:#0b2b3d;cursor:pointer;padding:.2rem}
+
+/* READ-ONLY NOTICE */
+.readonly-banner{background:linear-gradient(135deg,#fff8e5,#fdf2c9);border:1px solid #f0ad4e;border-radius:12px;padding:.65rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#a1581c;display:flex;align-items:center;gap:8px;font-weight:500}
+.readonly-banner i{color:#d68910;font-size:1rem;flex-shrink:0}
 
 /* STATS */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem;margin-bottom:1.2rem}
@@ -250,6 +257,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .main-content{margin-left:0;padding:1rem}
   .hamburger{display:block}
   .user-email{display:none}
+  .user-admin-badge{display:none}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
   .stat-card{padding:.8rem .7rem;gap:9px}
   .stat-icon{width:38px;height:38px;font-size:1rem;border-radius:11px}
@@ -343,6 +351,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .login-brand i{width:60px;height:60px;font-size:1.9rem}
   .login-brand h1{font-size:1.2rem}
   .btn-login{padding:.65rem;font-size:.85rem}
+  .readonly-banner{font-size:.72rem;padding:.55rem .8rem}
 }
 @media (max-width:380px){
   .main-content{padding:.7rem}
@@ -387,7 +396,10 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     <i class="fas fa-receipt"></i>
     <div>
       <h2>Nota Kita</h2>
-      <div class="rt-badge">JPEG HD · OCR · Transfer</div>
+      <div>
+        <span class="rt-badge">JPEG HD · OCR · Transfer</span>
+        <span class="role-badge" id="roleBadgeSidebar" style="display:none;">READ ONLY</span>
+      </div>
     </div>
   </div>
   <nav class="sidebar-menu">
@@ -408,11 +420,17 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     <div class="user-info">
       <i class="fas fa-user-circle"></i>
       <span class="user-email" id="headerUserEmail"></span>
+      <span class="user-admin-badge" id="headerAdminBadge" style="display:none;"><i class="fas fa-crown"></i> ADMIN</span>
       <button class="btn-logout" id="btnLogout" title="Keluar"><i class="fas fa-right-from-bracket"></i></button>
     </div>
   </div>
 
-  <!-- STATISTIK -->
+  <!-- Read-only banner (shown only for non-admin) -->
+  <div class="readonly-banner" id="readonlyBanner" style="display:none;">
+    <i class="fas fa-eye"></i>
+    <span>Anda masuk sebagai <b>pengunjung</b>. Hanya dapat melihat dan mengunduh data. Upload, edit, dan hapus hanya untuk admin.</span>
+  </div>
+
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-icon" style="background:#e8f4f0;color:#1c5f4e;"><i class="fas fa-receipt"></i></div>
@@ -471,7 +489,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
     <div style="background:#fff;border-radius:14px;border:1px solid #e9edf4;padding:1.2rem 1.2rem;">
       <h2 style="font-size:1rem;color:#0b2b3d;margin-bottom:.8rem;"><i class="fas fa-circle-info" style="color:#1c5f4e;"></i> Panduan Lengkap</h2>
       <ol style="padding-left:1.1rem;color:#2a445a;font-size:.84rem;line-height:1.9;">
-        <li>Klik <b>Tambah Nota</b>, unggah foto nota → OCR jalan otomatis.</li>
+        <li>Klik <b>Tambah Nota</b>, unggah foto nota → OCR jalan otomatis. <i style="color:#a1581c;">(hanya admin)</i></li>
         <li>Nominal <b>TOTAL</b> dan item terdeteksi & langsung mengisi form.</li>
         <li><b>Struk transfer bank</b> otomatis tambah fee: &lt; Rp 1 juta → +Rp 5.000, ≥ Rp 1 juta → +Rp 10.000.</li>
         <li>Foto disimpan <b>HD 2400px</b> + thumbnail kecil untuk grid.</li>
@@ -480,6 +498,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
         <li>Klik <b>JPEG HD Semua</b> untuk unduh semua foto dalam ZIP.</li>
         <li><b>Filter tanggal</b>: isi "Dari" dan "s/d" untuk melihat nota dalam rentang tanggal tertentu.</li>
         <li>Urutan otomatis berdasarkan <b>waktu upload</b> (jam:menit:detik).</li>
+        <li>Hanya akun <b>notakita@gmail.com</b> yang dapat <b>upload, edit, dan hapus</b> nota.</li>
       </ol>
     </div>
   </div>
@@ -536,7 +555,7 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   </div>
 </div>
 
-<!-- MODAL DETAIL (PDF removed) -->
+<!-- MODAL DETAIL -->
 <div class="modal-overlay" id="modalDetailNota">
   <div class="modal-box wide">
     <h2><i class="fas fa-file-lines" style="color:#1f4780;"></i> Detail Nota</h2>
@@ -556,6 +575,11 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 <div class="toast" id="toast"></div>
 
 <script>
+/* ============================================================
+   KONFIGURASI ADMIN — HANYA EMAIL INI YANG BISA WRITE
+   ============================================================ */
+const ADMIN_EMAIL = 'notakita@gmail.com';
+
 /* ========== FIREBASE ========== */
 const firebaseConfig = {
   apiKey: "AIzaSyBIIq8VrSFfWm-il1mdxjWwos4tB5kHDA4",
@@ -598,6 +622,19 @@ let detectedTransfer = { isTransfer: false, bankName: '', nominal: 0, fee: 0 };
 
 const $ = id => document.getElementById(id);
 
+/* ========== ADMIN CHECK ========== */
+function isAdmin(){
+  if(!currentUser || !currentUser.email) return false;
+  return currentUser.email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase();
+}
+function requireAdmin(){
+  if(!isAdmin()){
+    toast('Hanya admin yang dapat melakukan aksi ini.', true);
+    return false;
+  }
+  return true;
+}
+
 /* ========== UTIL ========== */
 function rupiah(n){n=Number(n)||0;return 'Rp '+n.toLocaleString('id-ID',{maximumFractionDigits:0})}
 function formatTanggal(str){if(!str)return '-';const d=new Date(str+'T00:00:00');if(isNaN(d))return str;return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
@@ -626,6 +663,49 @@ function getSortValue(n){
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3000)}
+
+/* ========== UI ROLE UPDATE ========== */
+function updateUIRole(){
+  const admin = isAdmin();
+  // Banner read-only
+  const rb = $('readonlyBanner');
+  if(rb) rb.style.display = admin ? 'none' : 'flex';
+
+  // Sidebar badge
+  const roleBadge = $('roleBadgeSidebar');
+  if(roleBadge){
+    if(admin){
+      roleBadge.textContent = 'ADMIN';
+      roleBadge.className = 'role-badge admin';
+      roleBadge.style.display = 'inline-block';
+    } else {
+      roleBadge.textContent = 'READ ONLY';
+      roleBadge.className = 'role-badge';
+      roleBadge.style.display = 'inline-block';
+    }
+  }
+
+  // Header admin badge
+  const hb = $('headerAdminBadge');
+  if(hb) hb.style.display = admin ? 'inline-flex' : 'none';
+
+  // Tambah Nota button
+  const btnAdd = $('btnTambahNota');
+  if(btnAdd) btnAdd.style.display = admin ? 'inline-flex' : 'none';
+
+  // Detail modal edit/hapus
+  const btnEdit = $('btnDetailEdit');
+  const btnHapus = $('btnDetailHapus');
+  if(btnEdit) btnEdit.style.display = admin ? 'inline-flex' : 'none';
+  if(btnHapus) btnHapus.style.display = admin ? 'inline-flex' : 'none';
+
+  // Foto drop (upload) - disable for non-admin
+  const fotoDrop = $('fotoDrop');
+  if(fotoDrop){
+    if(admin){ fotoDrop.style.pointerEvents = ''; fotoDrop.style.opacity = '1'; }
+    else { fotoDrop.style.pointerEvents = 'none'; fotoDrop.style.opacity = '.5'; }
+  }
+}
 
 /* ========== AUTH ========== */
 function usernameToEmail(input){const v=(input||'').trim();if(!v)return '';return v.indexOf('@')!==-1?v:v+USERNAME_DOMAIN}
@@ -664,13 +744,14 @@ auth.onAuthStateChanged(function(user){
     hideLoginScreen();resetLoginButton();
     $('headerUserEmail').textContent=user.email||'';
     $('loginPassword').value='';
+    updateUIRole();
     if(!appStarted){appStarted=true;loadNota()}else{loadNota()}
   }else{
     $('headerUserEmail').textContent='';showLoginScreen()
   }
 });
 
-/* ========== IMAGE COMPRESS HD ========== */
+/* ========== IMAGE COMPRESS ========== */
 function compressImage(file,maxDim,quality){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
@@ -998,9 +1079,13 @@ $('btnTambahItem').addEventListener('click',()=>tambahItemRow());
 $('inpDiskon').addEventListener('input',hitungTotal);
 $('inpPajak').addEventListener('input',hitungTotal);
 
-/* ========== UPLOAD FOTO ========== */
-$('fotoDrop').addEventListener('click',()=>$('inpFotoNota').click());
+/* ========== UPLOAD FOTO (ADMIN ONLY) ========== */
+$('fotoDrop').addEventListener('click',function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat mengunggah foto.', true); return; }
+  $('inpFotoNota').click();
+});
 $('inpFotoNota').addEventListener('change',async function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat mengunggah foto.', true); this.value=''; return; }
   const file=this.files&&this.files[0];
   if(!file)return;
   if(!file.type.startsWith('image/')){toast('File harus berupa gambar.',true);return}
@@ -1028,6 +1113,7 @@ function renderFotoPreview(){
   }
 }
 $('btnHapusFoto').addEventListener('click',function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat menghapus foto.', true); return; }
   pendingFotoHD='';pendingFotoThumb='';
   detectedTotal=0;detectedItems=[];lastOCR=null;
   detectedTransfer={isTransfer:false,bankName:'',nominal:0,fee:0};
@@ -1039,6 +1125,7 @@ $('btnDownloadPreview').addEventListener('click',function(){
   downloadFotoHD({toko:$('inpToko').value||'nota',tanggal:$('inpTglNota').value||todayStr(),fotoHd:pendingFotoHD,fotoUrl:pendingFotoHD});
 });
 $('btnScanNota').addEventListener('click',async function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat memindai.', true); return; }
   if(!pendingFotoHD){toast('Pilih foto nota dulu.',true);return}
   this.disabled=true;this.innerHTML='<span class="loading-spinner"></span> Memindai...';
   await runAutoOCR();this.disabled=false;
@@ -1189,7 +1276,7 @@ function applySort(){
   else dataNota.sort((a,b)=>getSortValue(b)-getSortValue(a));
 }
 
-/* ========== RENDER (UPDATED with date range filter) ========== */
+/* ========== RENDER ========== */
 function getFilteredNota(){
   const q=$('searchNota').value.toLowerCase().trim();
   const bln=$('filterBulanNota').value;
@@ -1218,8 +1305,9 @@ function renderStats(){
 function renderNotaGrid(){
   renderedNota=getFilteredNota();
   const grid=$('notaGrid');
+  const admin = isAdmin();
   if(renderedNota.length===0){
-    grid.innerHTML=`<div class="empty-state"><i class="fas fa-receipt"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota</div><div style="font-size:.82rem;">Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.</div></div>`;
+    grid.innerHTML=`<div class="empty-state"><i class="fas fa-receipt"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota</div><div style="font-size:.82rem;">${admin?'Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.':'Belum ada data untuk ditampilkan.'}</div></div>`;
     return;
   }
   grid.innerHTML=renderedNota.map(n=>{
@@ -1244,9 +1332,9 @@ function renderNotaGrid(){
         </div>
         <div class="nota-actions">
           <button class="btn-mini detail" data-open="${n.id}"><i class="fas fa-eye"></i> Detail</button>
-          <button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>
+          ${admin?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>`:''}
           ${n.fotoUrl?`<button class="btn-mini hd" data-hd="${n.id}"><i class="fas fa-image"></i> HD</button>`:''}
-          <button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i></button>
+          ${admin?`<button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i></button>`:''}
         </div>
       </div>`;
   }).join('');
@@ -1264,8 +1352,12 @@ function closeModal(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
 document.querySelectorAll('.modal-overlay').forEach(ov=>ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.classList.remove('show')}));
 
-/* ========== FORM ========== */
+/* ========== FORM (ADMIN ONLY) ========== */
 function openFormNota(nota){
+  if(!isAdmin()){
+    toast('Hanya admin yang dapat menambah atau mengedit nota.', true);
+    return;
+  }
   editingId=nota?nota.id:null;
   $('modalNotaTitle').textContent=nota?'Edit Nota':'Tambah Nota';
   $('inpToko').value=nota?(nota.toko||''):'';
@@ -1288,10 +1380,14 @@ function openFormNota(nota){
   hitungTotal();
   openModal('modalNota');
 }
-$('btnTambahNota').addEventListener('click',()=>openFormNota(null));
+$('btnTambahNota').addEventListener('click',function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat menambah nota.', true); return; }
+  openFormNota(null);
+});
 
-/* ========== SIMPAN ========== */
+/* ========== SIMPAN (ADMIN ONLY) ========== */
 $('btnSimpanNota').addEventListener('click',async function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat menyimpan.', true); return; }
   const toko=$('inpToko').value.trim();
   const tanggal=$('inpTglNota').value;
   const catatan=$('inpCatatan').value.trim();
@@ -1328,22 +1424,24 @@ $('btnSimpanNota').addEventListener('click',async function(){
     isTransfer:!!(detectedTransfer.isTransfer),bankName:detectedTransfer.bankName||'',
     transferNominal:detectedTransfer.nominal||0,transferFee:detectedTransfer.fee||0,
     ocrText:lastOCR&&lastOCR.text?lastOCR.text.substring(0,5000):'',
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+    updatedBy: currentUser.email
   };
   const btn=this;
   btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Menyimpan...';
   try{
     if(editingId){await notaRef.doc(editingId).update(payload);toast('Nota diperbarui.')}
-    else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();await notaRef.add(payload);toast('Nota tersimpan.')}
+    else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();payload.createdBy=currentUser.email;await notaRef.add(payload);toast('Nota tersimpan.')}
     closeModal('modalNota');await loadNota();
   }catch(err){console.error(err);toast('Gagal: '+err.message,true)}
   finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-floppy-disk"></i> Simpan'}
 });
 
-/* ========== DETAIL (PDF button removed) ========== */
+/* ========== DETAIL ========== */
 function openDetail(id){
   const n=getNota(id);if(!n)return;
   currentDetailId=id;
+  const admin = isAdmin();
   const itemsHtml=(n.items||[]).map((it,i)=>`<tr><td style="text-align:center;color:#7b8fa5;">${i+1}</td><td>${escapeHtml(it.nama||'-')}</td><td class="num">${it.qty}</td><td class="num">${rupiah(it.harga)}</td><td class="num">${rupiah(it.subtotal!=null?it.subtotal:it.qty*it.harga)}</td></tr>`).join('');
   const fotoSrc=n.fotoHd||n.fotoUrl;
   const fotoHtml=fotoSrc?`<img src="${fotoSrc}" class="receipt-img" alt="Foto nota" />`:'';
@@ -1374,15 +1472,26 @@ function openDetail(id){
       </div>
       ${n.catatan?`<div class="catatan"><b>Catatan:</b> ${escapeHtml(n.catatan)}</div>`:''}
     </div>`;
+  // Toggle edit/hapus visibility per role
+  $('btnDetailEdit').style.display = admin ? 'inline-flex' : 'none';
+  $('btnDetailHapus').style.display = admin ? 'inline-flex' : 'none';
   openModal('modalDetailNota');
 }
 $('btnDetailHD').addEventListener('click',()=>{const n=getNota(currentDetailId);if(n)downloadFotoHD(n)});
 $('btnDetailJpeg').addEventListener('click',()=>{const n=getNota(currentDetailId);if(n)downloadFotoOriginal(n)});
-$('btnDetailEdit').addEventListener('click',function(){const n=getNota(currentDetailId);if(!n)return;closeModal('modalDetailNota');openFormNota(n)});
-$('btnDetailHapus').addEventListener('click',function(){if(currentDetailId)hapusNota(currentDetailId,true)});
+$('btnDetailEdit').addEventListener('click',function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat mengedit.', true); return; }
+  const n=getNota(currentDetailId);if(!n)return;
+  closeModal('modalDetailNota');openFormNota(n);
+});
+$('btnDetailHapus').addEventListener('click',function(){
+  if(!isAdmin()){ toast('Hanya admin yang dapat menghapus.', true); return; }
+  if(currentDetailId)hapusNota(currentDetailId,true);
+});
 
-/* ========== HAPUS ========== */
+/* ========== HAPUS (ADMIN ONLY) ========== */
 async function hapusNota(id,fromDetail){
+  if(!isAdmin()){ toast('Hanya admin yang dapat menghapus nota.', true); return; }
   const n=getNota(id);if(!n)return;
   if(!confirm(`Hapus nota "${n.toko}" tanggal ${formatTanggal(n.tanggal)}?`))return;
   try{
