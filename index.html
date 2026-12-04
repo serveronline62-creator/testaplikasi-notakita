@@ -77,7 +77,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .btn-logout{background:#fdecea;border:none;color:#c0392b;width:30px;height:30px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .hamburger{display:none;background:none;border:none;font-size:1.4rem;color:#0b2b3d;cursor:pointer;padding:.2rem}
 
-/* PANELS */
 .panel{display:none}
 .panel.active{display:block}
 
@@ -117,12 +116,14 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 
 /* GRID */
 .nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
-.nota-card{background:#fff;border-radius:16px;border:1px solid #e9edf4;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:.2s;min-width:0}
+.nota-card{background:#fff;border-radius:16px;border:1px solid #e9edf4;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:.2s;min-width:0;content-visibility:auto;contain-intrinsic-size:320px}
 .nota-card:hover{box-shadow:0 10px 26px rgba(0,0,0,.1);transform:translateY(-2px)}
 .nota-card.cair{opacity:.96}
 .nota-thumb{height:140px;background:#e8f4f0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;position:relative;flex-shrink:0}
-.nota-thumb img{width:100%;height:100%;object-fit:cover}
+.nota-thumb img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.nota-thumb img.loaded{opacity:1}
 .nota-thumb i{font-size:2.4rem;color:#9bc7bb}
+.lazy-spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#e8f4f0;color:#9bc7bb;font-size:1.6rem}
 .auto-badge{position:absolute;top:7px;left:7px;background:rgba(108,52,131,.92);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .transfer-badge{position:absolute;top:7px;right:7px;background:rgba(41,128,185,.95);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cair-badge{position:absolute;top:7px;right:7px;background:rgba(39,174,96,.95);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
@@ -141,6 +142,10 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .btn-mini.hd{background:linear-gradient(135deg,#2980b9,#1a6a9a);color:#fff}
 .empty-state{grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:#6a7e94;background:#fff;border-radius:16px;border:1px dashed #cfdae6}
 .empty-state i{font-size:2.4rem;color:#b9cdc7;display:block;margin-bottom:.6rem}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,#eef3f8 25%,#f7fafd 37%,#eef3f8 63%);background-size:400% 100%;animation:shimmer 1.2s ease-in-out infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:999;padding:1rem}
@@ -277,6 +282,16 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .cair-info-row{display:flex;justify-content:space-between;font-size:.76rem;color:#2a445a;padding:.15rem 0;gap:8px}
 .cair-info-row>span:first-child{color:#6a7e94}
 .cair-info-row>span:last-child{font-weight:600;text-align:right;white-space:nowrap}
+
+/* PROGRESS OVERLAY */
+.progress-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:9500;display:none;align-items:center;justify-content:center;padding:1rem}
+.progress-overlay.show{display:flex}
+.progress-card{background:#fff;border-radius:18px;padding:1.3rem 1.4rem;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.progress-card h3{font-size:.95rem;color:#0b2b3d;margin-bottom:.7rem;display:flex;align-items:center;gap:7px}
+.progress-card .pbar{height:9px;background:#eef3f8;border-radius:6px;overflow:hidden;margin-bottom:.45rem}
+.progress-card .pfill{height:100%;background:linear-gradient(90deg,#5bc0a8,#1c5f4e);width:0;transition:width .2s ease}
+.progress-card .ptext{font-size:.75rem;color:#4a6a7a;display:flex;justify-content:space-between;gap:8px}
+.btn-cancel-proc{margin-top:.9rem;width:100%;background:#fdecea;color:#c0392b;border:none;border-radius:40px;padding:.5rem;font-weight:600;font-size:.78rem;cursor:pointer}
 
 /* RESPONSIVE */
 @media (max-width:1024px){
@@ -602,6 +617,8 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
         <li>Hanya akun <b>notakita@gmail.com</b> yang dapat <b>upload, edit, hapus, dan cairkan</b> nota.</li>
         <li><b>Cairkan Nota</b>: buka menu Daftar Nota → klik tombol <b>Cairkan Nota</b> → pilih rentang tanggal nota → pratinjau muncul → klik <b>Proses Cairkan</b>.</li>
         <li>Nota yang sudah cair <b>otomatis pindah</b> ke menu <b>Riwayat Nota</b>. Dapat dilihat detailnya, diunduh fotonya, atau <b>dibatalkan</b> (kembali ke Daftar Nota) oleh admin.</li>
+        <li><b>Realtime</b>: data otomatis sinkron antar perangkat tanpa perlu refresh manual.</li>
+        <li><b>Hemat bandwidth</b>: foto hanya diunduh saat diperlukan (lazy load).</li>
       </ol>
     </div>
   </div>
@@ -728,6 +745,11 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+// Enable persistence agar load instan dari cache
+db.enablePersistence({synchronizeTabs:true}).catch(err=>{
+  if(err.code==='failed-precondition') console.warn('Multi-tab persistence dimatikan');
+  else if(err.code==='unimplemented') console.warn('Browser tidak mendukung persistence');
+});
 const auth = firebase.auth();
 const notaRef = db.collection('nota');
 const USERNAME_DOMAIN = '@rtkita.app';
@@ -745,8 +767,20 @@ const TRANSFER_FEE_HIGH = 10000;
 /* ========== STATE ========== */
 let currentUser = null;
 let appStarted = false;
+
 let dataNota = [];
 let dataRiwayat = [];
+
+let _cacheFilteredNota = null;
+let _cacheFilteredRiwayat = null;
+let _cacheStatsNota = null;
+let _cacheStatsRiwayat = null;
+
+let _fotoCache = new Map();
+let _fotoInflight = new Map();
+
+let _unsubNota = null;
+
 let renderedNota = [];
 let renderedRiwayat = [];
 let editingId = null;
@@ -758,8 +792,20 @@ let detectedItems = [];
 let lastOCR = null;
 let detectedTransfer = { isTransfer: false, bankName: '', nominal: 0, fee: 0 };
 let currentTab = 'tab-nota';
+let _procCancelled = false;
+let _rowCache = [];
 
 const $ = id => document.getElementById(id);
+
+function debounce(fn,ms){
+  let t;
+  return function(...args){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args),ms); };
+}
+function rafBatch(fn){
+  if(rafBatch._p)return;
+  rafBatch._p=true;
+  requestAnimationFrame(()=>{ rafBatch._p=false; fn(); });
+}
 
 /* ========== ADMIN ========== */
 function isAdmin(){
@@ -810,46 +856,27 @@ function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.toggl
 /* ========== UI ROLE ========== */
 function updateUIRole(){
   const admin = isAdmin();
-
   const rb = $('readonlyBanner');
   if(rb) rb.style.display = admin ? 'none' : 'flex';
-
   const roleBadge = $('roleBadgeSidebar');
   if(roleBadge){
-    if(admin){
-      roleBadge.textContent = 'ADMIN';
-      roleBadge.className = 'role-badge admin';
-      roleBadge.style.display = 'inline-block';
-    } else {
-      roleBadge.textContent = 'READ ONLY';
-      roleBadge.className = 'role-badge';
-      roleBadge.style.display = 'inline-block';
-    }
+    if(admin){ roleBadge.textContent = 'ADMIN'; roleBadge.className = 'role-badge admin'; }
+    else { roleBadge.textContent = 'READ ONLY'; roleBadge.className = 'role-badge'; }
+    roleBadge.style.display = 'inline-block';
   }
-
-  const hb = $('headerAdminBadge');
-  if(hb) hb.style.display = admin ? 'inline-flex' : 'none';
-
-  const btnAdd = $('btnTambahNota');
-  if(btnAdd) btnAdd.style.display = admin ? 'inline-flex' : 'none';
-
-  const btnCair = $('btnCairkanNota');
-  if(btnCair) btnCair.style.display = admin ? 'inline-flex' : 'none';
-
-  const btnEdit = $('btnDetailEdit');
-  const btnHapus = $('btnDetailHapus');
-  if(btnEdit) btnEdit.style.display = admin ? 'inline-flex' : 'none';
-  if(btnHapus) btnHapus.style.display = admin ? 'inline-flex' : 'none';
-
+  const hb = $('headerAdminBadge'); if(hb) hb.style.display = admin ? 'inline-flex' : 'none';
+  const btnAdd = $('btnTambahNota'); if(btnAdd) btnAdd.style.display = admin ? 'inline-flex' : 'none';
+  const btnCair = $('btnCairkanNota'); if(btnCair) btnCair.style.display = admin ? 'inline-flex' : 'none';
+  const btnEdit = $('btnDetailEdit'); if(btnEdit) btnEdit.style.display = admin ? 'inline-flex' : 'none';
+  const btnHapus = $('btnDetailHapus'); if(btnHapus) btnHapus.style.display = admin ? 'inline-flex' : 'none';
   const fotoDrop = $('fotoDrop');
   if(fotoDrop){
     if(admin){ fotoDrop.style.pointerEvents = ''; fotoDrop.style.opacity = '1'; }
     else { fotoDrop.style.pointerEvents = 'none'; fotoDrop.style.opacity = '.5'; }
   }
-
   if(dataNota.length || dataRiwayat.length){
     renderNotaGrid();
-    renderRiwayatGrid();
+    if(currentTab==='tab-riwayat') renderRiwayatGrid();
   }
 }
 
@@ -882,7 +909,11 @@ $('linkLupaPassword').addEventListener('click',async function(e){
   catch(err){toast(translateAuthError(err),true)}
 });
 $('btnLogout').addEventListener('click',function(){
-  if(confirm('Keluar dari aplikasi?'))auth.signOut().catch(err=>toast('Gagal keluar: '+err.message,true))
+  if(confirm('Keluar dari aplikasi?')){
+    if(_unsubNota){ try{_unsubNota()}catch(e){} _unsubNota=null; }
+    _fotoCache.clear(); _fotoInflight.clear(); invalidateCache();
+    auth.signOut().catch(err=>toast('Gagal keluar: '+err.message,true));
+  }
 });
 auth.onAuthStateChanged(function(user){
   currentUser=user;
@@ -891,9 +922,12 @@ auth.onAuthStateChanged(function(user){
     $('headerUserEmail').textContent=user.email||'';
     $('loginPassword').value='';
     updateUIRole();
-    if(!appStarted){appStarted=true;loadNota()}else{loadNota()}
+    loadNota();
   }else{
-    $('headerUserEmail').textContent='';showLoginScreen()
+    if(_unsubNota){ try{_unsubNota()}catch(e){} _unsubNota=null; }
+    _fotoCache.clear(); _fotoInflight.clear(); invalidateCache();
+    dataNota=[]; dataRiwayat=[];
+    $('headerUserEmail').textContent='';showLoginScreen();
   }
 });
 
@@ -948,16 +982,135 @@ function loadImg(src){
   });
 }
 
+/* ========== INVALIDATE CACHE ========== */
+function invalidateCache(){
+  _cacheFilteredNota=null;
+  _cacheFilteredRiwayat=null;
+  _cacheStatsNota=null;
+  _cacheStatsRiwayat=null;
+}
+
+/* ========== LOAD — REALTIME + LAZY FOTO ========== */
+async function loadNota(){
+  if(!currentUser) return;
+  if(_unsubNota){ try{_unsubNota()}catch(e){} _unsubNota=null; }
+  $('notaGrid').innerHTML = skeletonGrid(3);
+  const rg=$('riwayatGrid'); if(rg) rg.innerHTML = skeletonGrid(2);
+  try{
+    _unsubNota = notaRef.onSnapshot(snap=>{
+      const arrNota=[], arrRiwayat=[];
+      snap.forEach(doc=>{
+        const d=doc.data(); d.id=doc.id;
+        d.items = Array.isArray(d.items)?d.items:[];
+        if(d.fotoHd)  { _fotoCache.set(d.id+':hd', d.fotoHd); delete d.fotoHd; }
+        if(d.fotoUrl) { if(!_fotoCache.has(d.id+':hd')) _fotoCache.set(d.id+':hd', d.fotoUrl); delete d.fotoUrl; }
+        if(d.fotoThumb){ _fotoCache.set(d.id+':thumb', d.fotoThumb); delete d.fotoThumb; }
+        (d.isCair===true?arrRiwayat:arrNota).push(d);
+      });
+      dataNota=arrNota; dataRiwayat=arrRiwayat;
+      invalidateCache();
+      applySort(); applySortRiwayat();
+      $('syncIndicator').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Tersimpan di Cloud';
+      renderAll();
+      if(currentTab==='tab-riwayat') renderRiwayatAll();
+      updateRiwayatBadge();
+    }, err=>{
+      console.error('Snapshot error',err);
+      $('notaGrid').innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
+      $('syncIndicator').innerHTML='<i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Offline';
+    });
+  }catch(err){
+    console.error(err);
+    $('notaGrid').innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
+  }
+}
+function skeletonGrid(n){
+  let s='';
+  for(let i=0;i<n;i++){
+    s+=`<div class="nota-card" style="pointer-events:none;">
+      <div class="nota-thumb skeleton"></div>
+      <div class="nota-body" style="gap:8px;">
+        <div class="skeleton" style="height:14px;width:70%;"></div>
+        <div class="skeleton" style="height:10px;width:90%;"></div>
+        <div class="skeleton" style="height:10px;width:50%;"></div>
+        <div class="skeleton" style="height:18px;width:60%;margin-top:4px;"></div>
+      </div>
+    </div>`;
+  }
+  return s;
+}
+
+/* ========== LAZY FOTO ========== */
+async function getFotoHD(id){
+  if(_fotoCache.has(id+':hd')) return _fotoCache.get(id+':hd');
+  if(_fotoInflight.has(id+':hd')) return _fotoInflight.get(id+':hd');
+  const p=(async()=>{
+    try{
+      const doc=await notaRef.doc(id).get({source:'server'});
+      const d=doc.data()||{};
+      const val=d.fotoHd||d.fotoUrl||'';
+      if(val) _fotoCache.set(id+':hd',val);
+      return val;
+    }catch(e){ console.warn('getFotoHD fail',e); return ''; }
+    finally{ _fotoInflight.delete(id+':hd'); }
+  })();
+  _fotoInflight.set(id+':hd',p);
+  return p;
+}
+async function getFotoThumb(id){
+  if(_fotoCache.has(id+':thumb')) return _fotoCache.get(id+':thumb');
+  if(_fotoInflight.has(id+':thumb')) return _fotoInflight.get(id+':thumb');
+  const p=(async()=>{
+    try{
+      const doc=await notaRef.doc(id).get({source:'server'});
+      const d=doc.data()||{};
+      const val=d.fotoThumb||d.fotoHd||d.fotoUrl||'';
+      if(val) _fotoCache.set(id+':thumb',val);
+      return val;
+    }catch(e){ return ''; }
+    finally{ _fotoInflight.delete(id+':thumb'); }
+  })();
+  _fotoInflight.set(id+':thumb',p);
+  return p;
+}
+function lazyLoadThumb(imgEl, id){
+  if(!imgEl) return;
+  if(!('IntersectionObserver' in window)){
+    getFotoThumb(id).then(src=>{ if(src){ imgEl.src=src; imgEl.onload=()=>imgEl.classList.add('loaded'); }});
+    return;
+  }
+  const io = new IntersectionObserver((entries,obs)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        obs.disconnect();
+        getFotoThumb(id).then(src=>{
+          if(src){ imgEl.src=src; imgEl.onload=()=>imgEl.classList.add('loaded'); }
+          else { const sp=imgEl.parentElement.querySelector('.lazy-spin'); if(sp) sp.remove(); }
+        });
+      }
+    });
+  },{rootMargin:'200px'});
+  io.observe(imgEl);
+}
+function updateRiwayatBadge(){
+  const b=$('badgeRiwayatCount');
+  if(!b)return;
+  if(dataRiwayat.length>0){ b.textContent=dataRiwayat.length; b.style.display='inline-block'; }
+  else b.style.display='none';
+}
+
 /* ========== DOWNLOAD ========== */
 async function downloadFotoOriginal(n){
-  if(!n||!n.fotoUrl){toast('Nota tidak memiliki foto.',true);return}
+  if(!n){toast('Nota tidak ditemukan.',true);return}
+  const src = await getFotoHD(n.id);
+  if(!src){toast('Nota tidak memiliki foto.',true);return}
   const safeName=(n.toko||'nota').replace(/[^\w\-]+/g,'_').slice(0,40);
   const tglPart=(n.tanggal||'').replace(/-/g,'')||todayStr().replace(/-/g,'');
   const fileName=`Nota_${safeName}_${tglPart}.jpg`;
   try{
     let blob;
-    if(n.fotoUrl.startsWith('data:'))blob=dataURLtoBlob(n.fotoUrl);
-    else{const res=await fetch(n.fotoUrl,{mode:'cors'});if(!res.ok)throw new Error('HTTP '+res.status);blob=await res.blob()}
+    if(src.startsWith('data:')) blob=dataURLtoBlob(src);
+    else{ const res=await fetch(src,{mode:'cors'}); if(!res.ok)throw new Error('HTTP '+res.status); blob=await res.blob(); }
     if(blob.type!=='image/jpeg'){
       const dataUrl=await blobToDataURL(blob);const img=await loadImg(dataUrl);
       const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
@@ -969,14 +1122,15 @@ async function downloadFotoOriginal(n){
   }catch(err){console.error(err);toast('Gagal unduh: '+err.message,true)}
 }
 async function downloadFotoHD(n){
-  if(!n||!n.fotoUrl){toast('Nota tidak memiliki foto.',true);return}
+  if(!n){toast('Nota tidak ditemukan.',true);return}
+  const src = await getFotoHD(n.id);
+  if(!src){toast('Nota tidak memiliki foto.',true);return}
   const safeName=(n.toko||'nota').replace(/[^\w\-]+/g,'_').slice(0,40);
   const tglPart=(n.tanggal||'').replace(/-/g,'')||todayStr().replace(/-/g,'');
   const fileName=`NotaHD_${safeName}_${tglPart}.jpg`;
   try{
-    const src=n.fotoHd||n.fotoUrl;
     let blob;
-    if(src.startsWith('data:'))blob=dataURLtoBlob(src);
+    if(src.startsWith('data:')) blob=dataURLtoBlob(src);
     else blob=await (await fetch(src,{mode:'cors'})).blob();
     let dataUrl=await blobToDataURL(blob);const img=await loadImg(dataUrl);
     let tw=img.naturalWidth,th=img.naturalHeight;
@@ -994,35 +1148,76 @@ function triggerDownload(blob,fileName){
   a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
+
+/* ========== PROGRESS OVERLAY ========== */
+function showProc(title){
+  let ov=document.getElementById('procOverlay');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='procOverlay';
+    ov.className='progress-overlay';
+    ov.innerHTML=`
+      <div class="progress-card">
+        <h3><i class="fas fa-file-zipper" style="color:#a1581c;"></i> <span id="procTitle">Memproses...</span></h3>
+        <div class="pbar"><div class="pfill" id="procFill"></div></div>
+        <div class="ptext"><span id="procMsg">—</span><span id="procPct">0%</span></div>
+        <button class="btn-cancel-proc" id="procCancel"><i class="fas fa-times"></i> Batalkan</button>
+      </div>`;
+    document.body.appendChild(ov);
+    document.getElementById('procCancel').onclick=()=>{ _procCancelled=true; toast('Dibatalkan.'); hideProc(); };
+  }
+  document.getElementById('procTitle').textContent=title;
+  document.getElementById('procFill').style.width='0%';
+  document.getElementById('procMsg').textContent='—';
+  document.getElementById('procPct').textContent='0%';
+  ov.classList.add('show');
+  _procCancelled=false;
+}
+function updateProc(i,total,msg){
+  const pct=Math.round((i/total)*100);
+  document.getElementById('procFill').style.width=pct+'%';
+  document.getElementById('procPct').textContent=pct+'%';
+  document.getElementById('procMsg').textContent=msg||`${i}/${total}`;
+}
+function hideProc(){
+  const ov=document.getElementById('procOverlay');
+  if(ov) ov.classList.remove('show');
+}
+
 async function downloadAllJpegHD(list,zipName){
   if(list.length===0){toast('Tidak ada foto untuk diunduh.',true);return}
   if(typeof JSZip==='undefined'){toast('Library ZIP belum termuat.',true);return}
-  toast(`Menyiapkan ${list.length} JPEG HD...`);
+  showProc(`Menyiapkan ${list.length} JPEG HD...`);
   const zip=new JSZip();let ok=0;
-  for(let i=0;i<list.length;i++){
-    const n=list[i];
-    try{
-      const src=n.fotoHd||n.fotoUrl;
-      let blob;
-      if(src.startsWith('data:'))blob=dataURLtoBlob(src);
-      else blob=await (await fetch(src,{mode:'cors'})).blob();
-      let dataUrl=await blobToDataURL(blob);const img=await loadImg(dataUrl);
-      let tw=img.naturalWidth,th=img.naturalHeight;
-      if(Math.max(tw,th)<DOWNLOAD_HD_TARGET){const scale=DOWNLOAD_HD_TARGET/Math.max(tw,th);tw=Math.round(tw*scale);th=Math.round(th*scale)}
-      const c=document.createElement('canvas');c.width=tw;c.height=th;
-      const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,tw,th);ctx.drawImage(img,0,0,tw,th);
-      const outBlob=dataURLtoBlob(c.toDataURL('image/jpeg',DOWNLOAD_HD_QUALITY));
-      const safe=(n.toko||'nota').replace(/[^\w\-]+/g,'_').slice(0,30);
-      const tgl=(n.tanggal||'').replace(/-/g,'');
-      const name=String(i+1).padStart(3,'0')+'_'+safe+'_'+tgl+'_HD.jpg';
-      zip.file(name,outBlob);ok++;
-    }catch(e){console.warn('Skip',n.id,e)}
-  }
-  if(ok===0){toast('Semua foto gagal diambil.',true);return}
-  const out=await zip.generateAsync({type:'blob',compression:'STORE'});
-  triggerDownload(out,zipName);
-  toast(`${ok} JPEG HD diunduh dalam ZIP.`);
+  try{
+    for(let i=0;i<list.length;i++){
+      if(_procCancelled) return;
+      const n=list[i];
+      updateProc(i,list.length,`Mengunduh ${n.toko||'nota'}...`);
+      try{
+        const src = await getFotoHD(n.id);
+        if(!src) continue;
+        let blob;
+        if(src.startsWith('data:')) blob=dataURLtoBlob(src);
+        else blob=await (await fetch(src,{mode:'cors'})).blob();
+        let dataUrl=await blobToDataURL(blob);const img=await loadImg(dataUrl);
+        let tw=img.naturalWidth,th=img.naturalHeight;
+        if(Math.max(tw,th)<DOWNLOAD_HD_TARGET){const scale=DOWNLOAD_HD_TARGET/Math.max(tw,th);tw=Math.round(tw*scale);th=Math.round(th*scale)}
+        const c=document.createElement('canvas');c.width=tw;c.height=th;
+        const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,tw,th);ctx.drawImage(img,0,0,tw,th);
+        const outBlob=dataURLtoBlob(c.toDataURL('image/jpeg',DOWNLOAD_HD_QUALITY));
+        const safe=(n.toko||'nota').replace(/[^\w\-]+/g,'_').slice(0,30);
+        const tgl=(n.tanggal||'').replace(/-/g,'');
+        const name=String(i+1).padStart(3,'0')+'_'+safe+'_'+tgl+'_HD.jpg';
+        zip.file(name,outBlob);ok++;
+      }catch(e){console.warn('Skip',n.id,e)}
+    }
+    updateProc(list.length,list.length,'Membuat ZIP...');
+    const out=await zip.generateAsync({type:'blob',compression:'STORE'});
+    triggerDownload(out,zipName);
+    toast(`${ok} JPEG HD diunduh dalam ZIP.`);
+  }finally{ hideProc(); }
 }
 
 /* ========== PARSING ========== */
@@ -1181,18 +1376,30 @@ function tambahItemRow(item){
     <span class="item-subtotal">Rp 0</span>
     <button type="button" class="btn-hapus-item"><i class="fas fa-times"></i></button>`;
   $('itemsContainer').appendChild(row);
+  refreshRowCache();
   hitungTotal();
   return row;
 }
+function refreshRowCache(){
+  _rowCache = Array.from(document.querySelectorAll('#itemsContainer .item-row')).map(row=>({
+    row,
+    qty: row.querySelector('.item-qty'),
+    harga: row.querySelector('.item-harga'),
+    sub: row.querySelector('.item-subtotal')
+  }));
+}
 function hitungTotal(){
   let subtotal=0;
-  document.querySelectorAll('#itemsContainer .item-row').forEach(row=>{
-    const qty=parseFloat(row.querySelector('.item-qty').value)||0;
-    const harga=parseFloat(row.querySelector('.item-harga').value)||0;
+  if(_rowCache.length !== document.querySelectorAll('#itemsContainer .item-row').length){
+    refreshRowCache();
+  }
+  for(const c of _rowCache){
+    const qty=parseFloat(c.qty.value)||0;
+    const harga=parseFloat(c.harga.value)||0;
     const sub=qty*harga;
-    row.querySelector('.item-subtotal').textContent=rupiah(sub);
+    c.sub.textContent=rupiah(sub);
     subtotal+=sub;
-  });
+  }
   let diskon=parseFloat($('inpDiskon').value)||0;
   if(diskon<0)diskon=0;if(diskon>subtotal)diskon=subtotal;
   let pajakPct=parseFloat($('inpPajak').value)||0;
@@ -1214,7 +1421,9 @@ $('itemsContainer').addEventListener('click',function(e){
     row.querySelector('.item-harga').value='';
     hitungTotal();return;
   }
-  btn.closest('.item-row').remove();hitungTotal();
+  btn.closest('.item-row').remove();
+  refreshRowCache();
+  hitungTotal();
 });
 $('btnTambahItem').addEventListener('click',()=>tambahItemRow());
 $('inpDiskon').addEventListener('input',hitungTotal);
@@ -1393,40 +1602,7 @@ function showTransferResult(t,applied){
   $('btnCloseTransfer').addEventListener('click',()=>{el.style.display='none'});
 }
 
-/* ========== LOAD DATA ========== */
-async function loadNota(){
-  if(!currentUser)return;
-  $('notaGrid').innerHTML='<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:.5rem;">Memuat...</div></div>';
-  const rg=$('riwayatGrid');
-  if(rg) rg.innerHTML='<div class="empty-state"><span class="loading-spinner"></span><div style="margin-top:.5rem;">Memuat...</div></div>';
-  try{
-    const snap=await notaRef.get();
-    dataNota=[]; dataRiwayat=[];
-    snap.forEach(doc=>{
-      const d=doc.data(); d.id=doc.id;
-      d.items=Array.isArray(d.items)?d.items:[];
-      if(d.isCair===true) dataRiwayat.push(d);
-      else dataNota.push(d);
-    });
-    applySort();
-    applySortRiwayat();
-    $('syncIndicator').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Tersimpan di Cloud';
-    renderAll();
-    renderRiwayatAll();
-    updateRiwayatBadge();
-  }catch(err){
-    console.error(err);
-    $('notaGrid').innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
-    if(rg) rg.innerHTML='<div class="empty-state"><i class="fas fa-triangle-exclamation"></i>Gagal memuat data.</div>';
-    $('syncIndicator').innerHTML='<i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Offline';
-  }
-}
-function updateRiwayatBadge(){
-  const b=$('badgeRiwayatCount');
-  if(!b)return;
-  if(dataRiwayat.length>0){ b.textContent=dataRiwayat.length; b.style.display='inline-block'; }
-  else b.style.display='none';
-}
+/* ========== SORT ========== */
 function applySort(){
   const mode=$('sortNota')?$('sortNota').value:'newest';
   if(mode==='oldest')dataNota.sort((a,b)=>getSortValue(a)-getSortValue(b));
@@ -1442,13 +1618,14 @@ function applySortRiwayat(){
   else dataRiwayat.sort((a,b)=>getCairValue(b)-getCairValue(a));
 }
 
-/* ========== FILTER NOTA ========== */
+/* ========== FILTER (CACHED) ========== */
 function getFilteredNota(){
+  if(_cacheFilteredNota) return _cacheFilteredNota;
   const q=$('searchNota').value.toLowerCase().trim();
   const bln=$('filterBulanNota').value;
   const tglMulai=$('filterTglMulai')?$('filterTglMulai').value:'';
   const tglAkhir=$('filterTglAkhir')?$('filterTglAkhir').value:'';
-  return dataNota.filter(n=>{
+  const res = dataNota.filter(n=>{
     if(q){const hay=((n.toko||'')+' '+(n.catatan||'')).toLowerCase();if(!hay.includes(q))return false}
     if(bln&&!(n.tanggal||'').startsWith(bln))return false;
     const tg=n.tanggal||'';
@@ -1457,37 +1634,67 @@ function getFilteredNota(){
     if((tglMulai||tglAkhir)&&!tg)return false;
     return true;
   });
+  _cacheFilteredNota=res;return res;
+}
+function getFilteredRiwayat(){
+  if(_cacheFilteredRiwayat) return _cacheFilteredRiwayat;
+  const q=($('searchRiwayat')?$('searchRiwayat').value:'').toLowerCase().trim();
+  const bln=$('filterBulanRiwayat')?$('filterBulanRiwayat').value:'';
+  const mulai=$('filterCairMulai')?$('filterCairMulai').value:'';
+  const akhir=$('filterCairAkhir')?$('filterCairAkhir').value:'';
+  const res = dataRiwayat.filter(n=>{
+    if(q){
+      const hay=((n.toko||'')+' '+(n.catatan||'')+' '+(n.cairCatatan||'')+' '+(n.cairBatch||'')).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    if(bln&&!(n.cairDate||'').startsWith(bln))return false;
+    const tc=n.cairDate||'';
+    if(mulai&&tc&&tc<mulai)return false;
+    if(akhir&&tc&&tc>akhir)return false;
+    if((mulai||akhir)&&!tc)return false;
+    return true;
+  });
+  _cacheFilteredRiwayat=res;return res;
 }
 
-/* ========== RENDER NOTA ========== */
+/* ========== RENDER STATS ========== */
 function renderStats(){
-  const totalStruk=dataNota.length;
-  const total=dataNota.reduce((s,n)=>s+(Number(n.total)||0),0);
-  const bankCount=dataNota.filter(n=>n.isTransfer===true).length;
-  const notaCount=dataNota.filter(n=>n.isTransfer!==true).length;
-  $('statTotalStruk').textContent=totalStruk;
-  $('statTotal').textContent=rupiah(total);
-  $('statBank').textContent=bankCount;
-  $('statNotaOnly').textContent=notaCount;
+  if(!_cacheStatsNota){
+    let total=0,bank=0,nota=0;
+    for(const n of dataNota){
+      total += Number(n.total)||0;
+      if(n.isTransfer===true) bank++; else nota++;
+    }
+    _cacheStatsNota={count:dataNota.length,total,bank,nota};
+  }
+  const s=_cacheStatsNota;
+  $('statTotalStruk').textContent=s.count;
+  $('statTotal').textContent=rupiah(s.total);
+  $('statBank').textContent=s.bank;
+  $('statNotaOnly').textContent=s.nota;
 }
+
+/* ========== RENDER NOTA GRID ========== */
 function renderNotaGrid(){
   renderedNota=getFilteredNota();
   const grid=$('notaGrid');
-  const admin = isAdmin();
+  const admin=isAdmin();
   if(renderedNota.length===0){
     grid.innerHTML=`<div class="empty-state"><i class="fas fa-receipt"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota</div><div style="font-size:.82rem;">${admin?'Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.':'Belum ada data untuk ditampilkan.'}</div></div>`;
     return;
   }
-  grid.innerHTML=renderedNota.map(n=>{
-    const thumbSrc=n.fotoThumb||n.fotoUrl||'';
-    const thumb=thumbSrc?`<img src="${thumbSrc}" alt="${escapeHtml(n.toko)}" loading="lazy" />`:`<i class="fas fa-receipt"></i>`;
+  const html = renderedNota.map(n=>{
+    const thumbCached = _fotoCache.get(n.id+':thumb');
+    const thumbHtml = thumbCached
+      ? `<img src="${thumbCached}" class="loaded" alt="${escapeHtml(n.toko)}" loading="lazy"/>`
+      : `<div class="lazy-spin"><i class="fas fa-receipt"></i></div><img data-lazy="${n.id}" alt="${escapeHtml(n.toko)}" loading="lazy"/>`;
     const autoBadge=n.detectionStatus==='auto'?`<span class="auto-badge"><i class="fas fa-magic"></i> Auto</span>`:'';
     const transferBadge=n.isTransfer?`<span class="transfer-badge"><i class="fas fa-building-columns"></i> ${escapeHtml(n.bankName||'Transfer')}</span>`:'';
     const waktuUpload=formatDateTimeFull(n.createdAt)||formatTanggal(n.tanggal);
     const jmlItem=n.items?n.items.length:0;
     return `
       <div class="nota-card">
-        <div class="nota-thumb" data-open="${n.id}">${thumb}${autoBadge}${transferBadge}</div>
+        <div class="nota-thumb" data-open="${n.id}">${thumbHtml}${autoBadge}${transferBadge}</div>
         <div class="nota-body">
           <div class="nota-toko">${escapeHtml(n.toko||'Tanpa Nama')}</div>
           <div class="nota-meta">
@@ -1501,15 +1708,30 @@ function renderNotaGrid(){
         <div class="nota-actions">
           <button class="btn-mini detail" data-open="${n.id}"><i class="fas fa-eye"></i> Detail</button>
           ${admin?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>`:''}
-          ${n.fotoUrl?`<button class="btn-mini hd" data-hd="${n.id}"><i class="fas fa-image"></i> HD</button>`:''}
+          <button class="btn-mini hd" data-hd="${n.id}"><i class="fas fa-image"></i> HD</button>
           ${admin?`<button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i></button>`:''}
         </div>
       </div>`;
   }).join('');
-  grid.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.open)));
-  grid.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',()=>openFormNota(getNota(el.dataset.edit))));
-  grid.querySelectorAll('[data-hd]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();downloadFotoHD(getNota(el.dataset.hd))}));
-  grid.querySelectorAll('[data-hapus]').forEach(el=>el.addEventListener('click',()=>hapusNota(el.dataset.hapus)));
+  grid.innerHTML=html;
+
+  grid.querySelectorAll('img[data-lazy]').forEach(img=>{
+    lazyLoadThumb(img, img.dataset.lazy);
+  });
+
+  if(!grid._bound){
+    grid._bound=true;
+    grid.addEventListener('click',e=>{
+      const openEl=e.target.closest('[data-open]');
+      if(openEl){ openDetail(openEl.dataset.open); return; }
+      const editEl=e.target.closest('[data-edit]');
+      if(editEl){ e.stopPropagation(); openFormNota(getNota(editEl.dataset.edit)); return; }
+      const hdEl=e.target.closest('[data-hd]');
+      if(hdEl){ e.stopPropagation(); downloadFotoHD(getNota(hdEl.dataset.hd)); return; }
+      const hapusEl=e.target.closest('[data-hapus]');
+      if(hapusEl){ e.stopPropagation(); hapusNota(hapusEl.dataset.hapus); return; }
+    });
+  }
 }
 function renderAll(){renderStats();renderNotaGrid()}
 function getNota(id){
@@ -1517,46 +1739,32 @@ function getNota(id){
 }
 function getRiwayat(id){return dataRiwayat.find(n=>n.id===id)||null;}
 
-/* ========== FILTER RIWAYAT ========== */
-function getFilteredRiwayat(){
-  const q=($('searchRiwayat')?$('searchRiwayat').value:'').toLowerCase().trim();
-  const bln=$('filterBulanRiwayat')?$('filterBulanRiwayat').value:'';
-  const mulai=$('filterCairMulai')?$('filterCairMulai').value:'';
-  const akhir=$('filterCairAkhir')?$('filterCairAkhir').value:'';
-  return dataRiwayat.filter(n=>{
-    if(q){
-      const hay=((n.toko||'')+' '+(n.catatan||'')+' '+(n.cairCatatan||'')+' '+(n.cairBatch||'')).toLowerCase();
-      if(!hay.includes(q))return false;
-    }
-    if(bln&&!(n.cairDate||'').startsWith(bln))return false;
-    const tc=n.cairDate||'';
-    if(mulai&&tc&&tc<mulai)return false;
-    if(akhir&&tc&&tc>akhir)return false;
-    if((mulai||akhir)&&!tc)return false;
-    return true;
-  });
-}
-
 /* ========== RENDER RIWAYAT ========== */
 function renderRiwayatStats(){
-  const total=dataRiwayat.length;
-  const sum=dataRiwayat.reduce((s,n)=>s+(Number(n.total)||0),0);
-  const batches=new Set(dataRiwayat.map(n=>n.cairBatch).filter(Boolean));
-  const now=new Date();
-  const ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-  const sumBulanIni=dataRiwayat.filter(n=>(n.cairDate||'').startsWith(ym)).reduce((s,n)=>s+(Number(n.total)||0),0);
-
-  if($('statRiwayatCount'))$('statRiwayatCount').textContent=total;
-  if($('statRiwayatTotal'))$('statRiwayatTotal').textContent=rupiah(sum);
-  if($('statRiwayatBatch'))$('statRiwayatBatch').textContent=batches.size;
-  if($('statRiwayatBulanIni'))$('statRiwayatBulanIni').textContent=rupiah(sumBulanIni);
-
+  if(!_cacheStatsRiwayat){
+    let total=0;
+    const batches=new Set();
+    const now=new Date();
+    const ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    let bulanIni=0;
+    for(const n of dataRiwayat){
+      total+=Number(n.total)||0;
+      if(n.cairBatch) batches.add(n.cairBatch);
+      if((n.cairDate||'').startsWith(ym)) bulanIni+=Number(n.total)||0;
+    }
+    _cacheStatsRiwayat={count:dataRiwayat.length,total,batch:batches.size,bulanIni};
+  }
+  const s=_cacheStatsRiwayat;
+  if($('statRiwayatCount'))$('statRiwayatCount').textContent=s.count;
+  if($('statRiwayatTotal'))$('statRiwayatTotal').textContent=rupiah(s.total);
+  if($('statRiwayatBatch'))$('statRiwayatBatch').textContent=s.batch;
+  if($('statRiwayatBulanIni'))$('statRiwayatBulanIni').textContent=rupiah(s.bulanIni);
   const bar=$('cairSummaryBar');
   if(bar){
-    bar.style.display=total>0?'flex':'none';
-    if($('cairSummaryCount'))$('cairSummaryCount').textContent=total;
-    if($('cairSummaryTotal'))$('cairSummaryTotal').textContent=rupiah(sum);
-    if($('cairSummaryBatch'))$('cairSummaryBatch').innerHTML='<i class="fas fa-layer-group"></i> '+batches.size+' batch';
+    bar.style.display=s.count>0?'flex':'none';
+    if($('cairSummaryCount'))$('cairSummaryCount').textContent=s.count;
+    if($('cairSummaryTotal'))$('cairSummaryTotal').textContent=rupiah(s.total);
+    if($('cairSummaryBatch'))$('cairSummaryBatch').innerHTML='<i class="fas fa-layer-group"></i> '+s.batch+' batch';
   }
 }
 function renderRiwayatGrid(){
@@ -1568,16 +1776,18 @@ function renderRiwayatGrid(){
     grid.innerHTML=`<div class="empty-state"><i class="fas fa-clock-rotate-left"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota dicairkan</div><div style="font-size:.82rem;">${admin?'Nota yang diproses via tombol <b>Cairkan Nota</b> akan muncul di sini.':'Belum ada data untuk ditampilkan.'}</div></div>`;
     return;
   }
-  grid.innerHTML=renderedRiwayat.map(n=>{
-    const thumbSrc=n.fotoThumb||n.fotoUrl||'';
-    const thumb=thumbSrc?`<img src="${thumbSrc}" alt="${escapeHtml(n.toko)}" loading="lazy" />`:`<i class="fas fa-receipt"></i>`;
+  const html = renderedRiwayat.map(n=>{
+    const thumbCached = _fotoCache.get(n.id+':thumb');
+    const thumbHtml = thumbCached
+      ? `<img src="${thumbCached}" class="loaded" alt="${escapeHtml(n.toko)}" loading="lazy"/>`
+      : `<div class="lazy-spin"><i class="fas fa-receipt"></i></div><img data-lazy-r="${n.id}" alt="${escapeHtml(n.toko)}" loading="lazy"/>`;
     const transferBadge=n.isTransfer?`<span class="transfer-badge" style="right:auto;left:7px;top:38px;"><i class="fas fa-building-columns"></i> ${escapeHtml(n.bankName||'Transfer')}</span>`:'';
     const jmlItem=n.items?n.items.length:0;
     const cairTgl=n.cairDate?formatTanggal(n.cairDate):'';
     return `
       <div class="nota-card cair">
         <div class="nota-thumb" data-open-r="${n.id}">
-          ${thumb}
+          ${thumbHtml}
           <span class="cair-badge"><i class="fas fa-check-circle"></i> CAIR</span>
           ${transferBadge}
         </div>
@@ -1594,15 +1804,25 @@ function renderRiwayatGrid(){
         </div>
         <div class="nota-actions">
           <button class="btn-mini detail" data-open-r="${n.id}"><i class="fas fa-eye"></i> Detail</button>
-          ${n.fotoUrl?`<button class="btn-mini hd" data-hd-r="${n.id}"><i class="fas fa-image"></i> HD</button>`:''}
+          <button class="btn-mini hd" data-hd-r="${n.id}"><i class="fas fa-image"></i> HD</button>
           ${admin?`<button class="btn-mini" style="background:#fff8e5;color:#a1581c;" data-batal-cair="${n.id}" title="Batalkan status cair"><i class="fas fa-rotate-left"></i> Batal Cair</button>`:''}
         </div>
       </div>`;
   }).join('');
+  grid.innerHTML=html;
 
-  grid.querySelectorAll('[data-open-r]').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.openR)));
-  grid.querySelectorAll('[data-hd-r]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();downloadFotoHD(getRiwayat(el.dataset.hdR))}));
-  grid.querySelectorAll('[data-batal-cair]').forEach(el=>el.addEventListener('click',()=>batalCair(el.dataset.batalCair)));
+  grid.querySelectorAll('img[data-lazy-r]').forEach(img=>{
+    lazyLoadThumb(img, img.dataset.lazyR);
+  });
+
+  if(!grid._bound){
+    grid._bound=true;
+    grid.addEventListener('click',e=>{
+      const openEl=e.target.closest('[data-open-r]'); if(openEl){ openDetail(openEl.dataset.openR); return; }
+      const hdEl=e.target.closest('[data-hd-r]'); if(hdEl){ e.stopPropagation(); downloadFotoHD(getRiwayat(hdEl.dataset.hdR)); return; }
+      const batalEl=e.target.closest('[data-batal-cair]'); if(batalEl){ e.stopPropagation(); batalCair(batalEl.dataset.batalCair); return; }
+    });
+  }
 }
 function renderRiwayatAll(){renderRiwayatStats();renderRiwayatGrid()}
 
@@ -1625,11 +1845,11 @@ function switchTab(tabId){
   const pt=document.querySelector('.page-title');
   if(pt&&titleMap[tabId]) pt.innerHTML=titleMap[tabId];
   currentTab=tabId;
-  // tutup sidebar mobile
-  const sb=$('sidebar');
-  if(sb) sb.classList.remove('open');
-  const so=$('sidebarOverlay');
-  if(so) so.classList.remove('show');
+  if(tabId==='tab-riwayat' && dataRiwayat.length && !$('riwayatGrid').children.length){
+    renderRiwayatAll();
+  }
+  const sb=$('sidebar'); if(sb) sb.classList.remove('open');
+  const so=$('sidebarOverlay'); if(so) so.classList.remove('show');
 }
 document.querySelectorAll('.menu-item').forEach(btn=>{
   btn.addEventListener('click',()=>switchTab(btn.dataset.tab));
@@ -1645,8 +1865,8 @@ function openFormNota(nota){
   $('inpCatatan').value=nota?(nota.catatan||''):'';
   $('inpDiskon').value=nota?(nota.diskon||0):0;
   $('inpPajak').value=nota?(nota.pajakPersen||0):0;
-  pendingFotoHD=nota?(nota.fotoHd||nota.fotoUrl||''):'';
-  pendingFotoThumb=nota?(nota.fotoThumb||''):'';
+  pendingFotoHD = nota ? (_fotoCache.get(nota.id+':hd') || '') : '';
+  pendingFotoThumb = nota ? (_fotoCache.get(nota.id+':thumb') || '') : '';
   detectedTotal=nota?(nota.detectedTotal||0):0;
   detectedItems=[];
   lastOCR=nota&&nota.ocrText?{text:nota.ocrText}:null;
@@ -1659,6 +1879,17 @@ function openFormNota(nota){
   items.forEach(it=>tambahItemRow(it));
   hitungTotal();
   openModal('modalNota');
+  // Jika nota edit & foto belum di cache, lazy fetch HD untuk preview
+  if(nota && !pendingFotoHD){
+    getFotoHD(nota.id).then(src=>{
+      if(src){
+        pendingFotoHD=src;
+        pendingFotoThumb = pendingFotoThumb || src;
+        renderFotoPreview();
+        $('btnScanNota').style.display='flex';
+      }
+    });
+  }
 }
 $('btnTambahNota').addEventListener('click',function(){
   if(!isAdmin()){ toast('Hanya admin yang dapat menambah nota.', true); return; }
@@ -1699,7 +1930,6 @@ $('btnSimpanNota').addEventListener('click',async function(){
   const pajak=(subtotal-diskon)*pajakPct/100;const total=subtotal-diskon+pajak;
   const payload={
     toko,tanggal,catatan,items,subtotal,diskon,pajakPersen:pajakPct,pajak,total,
-    fotoHd:pendingFotoHD||'',fotoThumb:pendingFotoThumb||'',fotoUrl:pendingFotoHD||'',
     detectedTotal:detectedTotal||0,detectionStatus:detectedTotal>0?'auto':'manual',
     isTransfer:!!(detectedTransfer.isTransfer),bankName:detectedTransfer.bankName||'',
     transferNominal:detectedTransfer.nominal||0,transferFee:detectedTransfer.fee||0,
@@ -1707,36 +1937,54 @@ $('btnSimpanNota').addEventListener('click',async function(){
     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
     updatedBy: currentUser.email
   };
+  if(pendingFotoHD){
+    payload.fotoHd=pendingFotoHD;
+    payload.fotoThumb=pendingFotoThumb||'';
+    payload.fotoUrl=pendingFotoHD;
+  }
   const btn=this;
   btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Menyimpan...';
   try{
-    if(editingId){await notaRef.doc(editingId).update(payload);toast('Nota diperbarui.')}
-    else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();payload.createdBy=currentUser.email;await notaRef.add(payload);toast('Nota tersimpan.')}
-    closeModal('modalNota');await loadNota();
+    if(editingId){
+      await notaRef.doc(editingId).update(payload);
+      if(pendingFotoHD){
+        _fotoCache.set(editingId+':hd',pendingFotoHD);
+        if(pendingFotoThumb)_fotoCache.set(editingId+':thumb',pendingFotoThumb);
+      }
+      toast('Nota diperbarui.');
+    }else{
+      payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+      payload.createdBy=currentUser.email;
+      const ref=await notaRef.add(payload);
+      if(pendingFotoHD){
+        _fotoCache.set(ref.id+':hd',pendingFotoHD);
+        if(pendingFotoThumb)_fotoCache.set(ref.id+':thumb',pendingFotoThumb);
+      }
+      toast('Nota tersimpan.');
+    }
+    closeModal('modalNota');
   }catch(err){console.error(err);toast('Gagal: '+err.message,true)}
   finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-floppy-disk"></i> Simpan'}
 });
 
-/* ========== HAPUS NOTA ========== */
+/* ========== HAPUS ========== */
 async function hapusNota(id){
   if(!requireAdmin())return;
   const n=getNota(id);if(!n)return;
-  if(!confirm(`Hapus nota "${n.toko}" permanen?\nTindakan ini tidak bisa dibatalkan.`))return;
+  if(!confirm(`Hapus nota "${n.toko}" permanen?`))return;
   try{
     await notaRef.doc(id).delete();
+    _fotoCache.delete(id+':hd'); _fotoCache.delete(id+':thumb');
     toast('Nota dihapus.');
-    await loadNota();
   }catch(err){toast('Gagal hapus: '+err.message,true)}
 }
 
 /* ========== DETAIL ========== */
-function openDetail(id){
+async function openDetail(id){
   const n=getNota(id);if(!n)return;
   currentDetailId=id;
   const admin = isAdmin();
   const itemsHtml=(n.items||[]).map((it,i)=>`<tr><td style="text-align:center;color:#7b8fa5;">${i+1}</td><td>${escapeHtml(it.nama||'-')}</td><td class="num">${it.qty}</td><td class="num">${rupiah(it.harga)}</td><td class="num">${rupiah(it.subtotal!=null?it.subtotal:it.qty*it.harga)}</td></tr>`).join('');
-  const fotoSrc=n.fotoHd||n.fotoUrl;
-  const fotoHtml=fotoSrc?`<img src="${fotoSrc}" class="receipt-img" alt="Foto nota" />`:'';
   let detectionHtml='';
   if(n.isTransfer&&n.transferNominal){
     const fee=n.transferFee||0,nominal=n.transferNominal||0;
@@ -1751,6 +1999,15 @@ function openDetail(id){
       ${n.cairBatch?` <span class="batch-tag"><i class="fas fa-layer-group"></i> ${escapeHtml(n.cairBatch)}</span>`:''}
       ${n.cairCatatan?`<div style="font-size:.72rem;color:#6a7e94;margin-top:.35rem;"><i class="fas fa-note-sticky"></i> ${escapeHtml(n.cairCatatan)}</div>`:''}
     </div>` : '';
+
+  let fotoHtml='';
+  const cachedHD = _fotoCache.get(id+':hd');
+  if(cachedHD){
+    fotoHtml = `<img src="${cachedHD}" class="receipt-img" alt="Foto nota" />`;
+  }else{
+    fotoHtml = `<div id="detailFotoPlaceholder" class="receipt-img" style="display:flex;align-items:center;justify-content:center;color:#9bc7bb;min-height:160px;"><span class="loading-spinner"></span></div>`;
+  }
+
   $('detailNotaContent').innerHTML=`
     <div class="receipt">
       <div class="receipt-head">
@@ -1776,6 +2033,24 @@ function openDetail(id){
   $('btnDetailEdit').style.display = (admin && !isCair) ? 'inline-flex' : 'none';
   $('btnDetailHapus').style.display = (admin && !isCair) ? 'inline-flex' : 'none';
   openModal('modalDetailNota');
+
+  if(!cachedHD){
+    getFotoHD(id).then(src=>{
+      const ph=$('detailFotoPlaceholder');
+      if(!ph) return;
+      if(src){
+        const img=document.createElement('img');
+        img.src=src; img.className='receipt-img'; img.alt='Foto nota';
+        ph.replaceWith(img);
+      }else{
+        const d=document.createElement('div');
+        d.className='receipt-img';
+        d.style.cssText='display:flex;align-items:center;justify-content:center;color:#9bc7bb;min-height:80px;';
+        d.textContent='Tidak ada foto';
+        ph.replaceWith(d);
+      }
+    });
+  }
 }
 $('btnDetailHD').addEventListener('click',()=>{const n=getNota(currentDetailId);if(n)downloadFotoHD(n)});
 $('btnDetailJpeg').addEventListener('click',()=>{const n=getNota(currentDetailId);if(n)downloadFotoOriginal(n)});
@@ -1793,30 +2068,25 @@ $('btnDetailHapus').addEventListener('click',function(){
 /* ========== CAIRKAN ========== */
 function openModalCairkan(){
   if(!isAdmin()){ toast('Hanya admin yang dapat mencairkan nota.', true); return; }
-  $('cairTglMulai').value='';
-  $('cairTglAkhir').value='';
-  $('cairCatatan').value='';
-  $('cairPreview').innerHTML='';
-  $('btnProsesCairkan').disabled=true;
+  $('cairTglMulai').value='';$('cairTglAkhir').value='';$('cairCatatan').value='';
+  $('cairPreview').innerHTML='';$('btnProsesCairkan').disabled=true;
   openModal('modalCairkan');
 }
 function previewCairkan(){
-  const mulai=$('cairTglMulai').value;
-  const akhir=$('cairTglAkhir').value;
-  const box=$('cairPreview');
-  const btn=$('btnProsesCairkan');
+  const mulai=$('cairTglMulai').value,akhir=$('cairTglAkhir').value;
+  const box=$('cairPreview'),btn=$('btnProsesCairkan');
   if(!mulai||!akhir){
     box.innerHTML=`<div class="cair-preview-box warn"><div class="cair-preview-title"><i class="fas fa-circle-info"></i> Isi kedua tanggal</div><div style="font-size:.76rem;color:#6a7e94;">Isi tanggal "Dari" dan "Sampai" untuk melihat pratinjau nota yang akan dicairkan.</div></div>`;
-    btn.disabled=true; return;
+    btn.disabled=true;return;
   }
   if(mulai>akhir){
     box.innerHTML=`<div class="cair-preview-box err"><div class="cair-preview-title"><i class="fas fa-triangle-exclamation"></i> Rentang tidak valid</div><div style="font-size:.76rem;color:#c0392b;">Tanggal "Dari" tidak boleh melebihi "Sampai".</div></div>`;
-    btn.disabled=true; return;
+    btn.disabled=true;return;
   }
   const list=dataNota.filter(n=>{const t=n.tanggal||'';return t&&t>=mulai&&t<=akhir});
   if(list.length===0){
     box.innerHTML=`<div class="cair-preview-box warn"><div class="cair-preview-title"><i class="fas fa-circle-info"></i> Tidak ada nota</div><div style="font-size:.76rem;color:#6a7e94;">Tidak ada nota dalam rentang <b>${formatTanggal(mulai)}</b> s/d <b>${formatTanggal(akhir)}</b>.</div></div>`;
-    btn.disabled=true; return;
+    btn.disabled=true;return;
   }
   const total=list.reduce((s,n)=>s+(Number(n.total)||0),0);
   const previewItems=list.slice(0,20).map(n=>`<div class="cair-preview-item"><span class="nm">${escapeHtml(n.toko||'-')} · ${formatTanggal(n.tanggal)}</span><span class="vl">${rupiah(n.total)}</span></div>`).join('');
@@ -1843,36 +2113,36 @@ $('btnProsesCairkan').addEventListener('click',async function(){
   const list=dataNota.filter(n=>{const t=n.tanggal||'';return t&&t>=mulai&&t<=akhir});
   if(list.length===0){ toast('Tidak ada nota dalam rentang tersebut.', true); return; }
   const total=list.reduce((s,n)=>s+(Number(n.total)||0),0);
-  if(!confirm(`Cairkan ${list.length} nota senilai ${rupiah(total)}?\nRentang: ${formatTanggal(mulai)} s/d ${formatTanggal(akhir)}\n\nNota akan dipindahkan ke Riwayat Nota.`))return;
+  if(!confirm(`Cairkan ${list.length} nota senilai ${rupiah(total)}?\nRentang: ${formatTanggal(mulai)} s/d ${formatTanggal(akhir)}`))return;
   const btn=this;
   btn.disabled=true; btn.innerHTML='<span class="loading-spinner"></span> Memproses...';
   const batchId='BATCH-'+Date.now();
   const today=todayStr();
   const catatan=$('cairCatatan').value.trim();
+  showProc(`Mencairkan ${list.length} nota...`);
   try{
     for(let i=0;i<list.length;i+=400){
+      if(_procCancelled) break;
       const chunk=list.slice(i,i+400);
+      updateProc(i,list.length,`Memproses batch ${Math.floor(i/400)+1}...`);
       const batch=db.batch();
       chunk.forEach(n=>{
         batch.update(notaRef.doc(n.id),{
           isCair:true,
           cairAt:firebase.firestore.FieldValue.serverTimestamp(),
-          cairDate:today,
-          cairBatch:batchId,
-          cairBy:currentUser.email,
-          cairCatatan:catatan
+          cairDate:today, cairBatch:batchId, cairBy:currentUser.email, cairCatatan:catatan
         });
       });
       await batch.commit();
     }
+    updateProc(list.length,list.length,'Selesai.');
     toast(`${list.length} nota dicairkan · ${rupiah(total)}`);
     closeModal('modalCairkan');
-    await loadNota();
     switchTab('tab-riwayat');
   }catch(err){
-    console.error(err);
-    toast('Gagal mencairkan: '+err.message, true);
+    console.error(err); toast('Gagal mencairkan: '+err.message, true);
   }finally{
+    hideProc();
     btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Proses Cairkan';
   }
 });
@@ -1891,50 +2161,43 @@ async function batalCair(id){
       cairBy:firebase.firestore.FieldValue.delete(),
       cairCatatan:firebase.firestore.FieldValue.delete()
     });
-    toast('Status cair dibatalkan. Nota kembali ke Daftar Nota.');
-    await loadNota();
+    toast('Status cair dibatalkan.');
   }catch(err){ toast('Gagal: '+err.message, true); }
 }
 $('btnCairkanNota').addEventListener('click',openModalCairkan);
 
-/* ========== FILTER NOTA EVENTS ========== */
-$('searchNota').addEventListener('input',renderNotaGrid);
-$('filterBulanNota').addEventListener('change',renderNotaGrid);
-$('filterTglMulai').addEventListener('change',renderNotaGrid);
-$('filterTglAkhir').addEventListener('change',renderNotaGrid);
+/* ========== FILTER EVENTS ========== */
+const debouncedRenderNota = debounce(()=>{ invalidateCache(); rafBatch(renderNotaGrid); }, 220);
+const debouncedRenderRiwayat = debounce(()=>{ invalidateCache(); rafBatch(renderRiwayatGrid); }, 220);
+
+$('searchNota').addEventListener('input', debouncedRenderNota);
+$('filterBulanNota').addEventListener('change', ()=>{ invalidateCache(); renderNotaGrid(); });
+$('filterTglMulai').addEventListener('change', ()=>{ invalidateCache(); renderNotaGrid(); });
+$('filterTglAkhir').addEventListener('change', ()=>{ invalidateCache(); renderNotaGrid(); });
 $('btnClearTanggal').addEventListener('click',()=>{
-  $('filterTglMulai').value='';
-  $('filterTglAkhir').value='';
-  renderNotaGrid();
+  $('filterTglMulai').value=''; $('filterTglAkhir').value='';
+  invalidateCache(); renderNotaGrid();
 });
-$('sortNota').addEventListener('change',()=>{applySort();renderNotaGrid()});
+$('sortNota').addEventListener('change',()=>{ applySort(); invalidateCache(); renderNotaGrid(); });
 
-/* ========== FILTER RIWAYAT EVENTS ========== */
-$('searchRiwayat').addEventListener('input',renderRiwayatGrid);
-$('filterBulanRiwayat').addEventListener('change',renderRiwayatGrid);
-$('filterCairMulai').addEventListener('change',renderRiwayatGrid);
-$('filterCairAkhir').addEventListener('change',renderRiwayatGrid);
+$('searchRiwayat').addEventListener('input', debouncedRenderRiwayat);
+$('filterBulanRiwayat').addEventListener('change', ()=>{ invalidateCache(); renderRiwayatGrid(); });
+$('filterCairMulai').addEventListener('change', ()=>{ invalidateCache(); renderRiwayatGrid(); });
+$('filterCairAkhir').addEventListener('change', ()=>{ invalidateCache(); renderRiwayatGrid(); });
 $('btnClearCair').addEventListener('click',()=>{
-  $('filterCairMulai').value='';
-  $('filterCairAkhir').value='';
-  renderRiwayatGrid();
+  $('filterCairMulai').value=''; $('filterCairAkhir').value='';
+  invalidateCache(); renderRiwayatGrid();
 });
-$('sortRiwayat').addEventListener('change',()=>{applySortRiwayat();renderRiwayatGrid()});
+$('sortRiwayat').addEventListener('change',()=>{ applySortRiwayat(); invalidateCache(); renderRiwayatGrid(); });
 
-/* ========== EXPORT EXCEL NOTA ========== */
+/* ========== EXPORT EXCEL ========== */
 $('btnExportExcel').addEventListener('click',function(){
   const list=renderedNota;
   if(list.length===0){toast('Tidak ada data untuk diekspor.',true);return}
   const rows=list.map((n,i)=>({
-    No:i+1,
-    Toko:n.toko||'',
-    Tanggal:n.tanggal||'',
-    Total:Number(n.total)||0,
-    'Jumlah Item':(n.items||[]).length,
-    Transfer:n.isTransfer?'Ya':'Tidak',
-    Bank:n.bankName||'',
-    'Biaya Admin':Number(n.transferFee)||0,
-    Catatan:n.catatan||''
+    No:i+1, Toko:n.toko||'', Tanggal:n.tanggal||'', Total:Number(n.total)||0,
+    'Jumlah Item':(n.items||[]).length, Transfer:n.isTransfer?'Ya':'Tidak',
+    Bank:n.bankName||'', 'Biaya Admin':Number(n.transferFee)||0, Catatan:n.catatan||''
   }));
   const ws=XLSX.utils.json_to_sheet(rows);
   const wb=XLSX.utils.book_new();
@@ -1942,20 +2205,13 @@ $('btnExportExcel').addEventListener('click',function(){
   XLSX.writeFile(wb,'NotaKita_'+todayStr()+'.xlsx');
   toast(`${list.length} baris diekspor.`);
 });
-
-/* ========== EXPORT EXCEL RIWAYAT ========== */
 $('btnExportExcelRiwayat').addEventListener('click',function(){
   const list=renderedRiwayat;
   if(list.length===0){toast('Tidak ada data riwayat.',true);return}
   const rows=list.map((n,i)=>({
-    No:i+1,
-    Toko:n.toko||'',
-    TanggalNota:n.tanggal||'',
-    Total:Number(n.total)||0,
-    TanggalCair:n.cairDate||'',
-    Batch:n.cairBatch||'',
-    'Catatan Cair':n.cairCatatan||'',
-    Catatan:n.catatan||''
+    No:i+1, Toko:n.toko||'', TanggalNota:n.tanggal||'', Total:Number(n.total)||0,
+    TanggalCair:n.cairDate||'', Batch:n.cairBatch||'',
+    'Catatan Cair':n.cairCatatan||'', Catatan:n.catatan||''
   }));
   const ws=XLSX.utils.json_to_sheet(rows);
   const wb=XLSX.utils.book_new();
@@ -1964,12 +2220,12 @@ $('btnExportExcelRiwayat').addEventListener('click',function(){
   toast(`${list.length} baris diekspor.`);
 });
 
-/* ========== DOWNLOAD ALL ZIP ========== */
+/* ========== DOWNLOAD ZIP ========== */
 $('btnDownloadAllJpeg').addEventListener('click',()=>{
-  downloadAllJpegHD(renderedNota.filter(n=>n.fotoUrl),'FotoNotaHD-'+todayStr()+'.zip');
+  downloadAllJpegHD(renderedNota,'FotoNotaHD-'+todayStr()+'.zip');
 });
 $('btnDownloadAllJpegRiwayat').addEventListener('click',()=>{
-  downloadAllJpegHD(renderedRiwayat.filter(n=>n.fotoUrl),'RiwayatNotaHD-'+todayStr()+'.zip');
+  downloadAllJpegHD(renderedRiwayat,'RiwayatNotaHD-'+todayStr()+'.zip');
 });
 
 /* ========== SIDEBAR MOBILE ========== */
