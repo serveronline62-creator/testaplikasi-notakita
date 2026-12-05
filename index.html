@@ -81,9 +81,8 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .panel{display:none}
 .panel.active{display:block}
 
-/* READ-ONLY NOTICE */
-.readonly-banner{background:linear-gradient(135deg,#fff8e5,#fdf2c9);border:1px solid #f0ad4e;border-radius:12px;padding:.65rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#a1581c;display:flex;align-items:center;gap:8px;font-weight:500}
-.readonly-banner i{color:#d68910;font-size:1rem;flex-shrink:0}
+/* READ-ONLY NOTICE — disembunyikan total */
+.readonly-banner{display:none!important}
 
 /* STATS */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem;margin-bottom:1.2rem}
@@ -126,7 +125,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .auto-badge{position:absolute;top:7px;left:7px;background:rgba(108,52,131,.92);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .transfer-badge{position:absolute;top:7px;right:7px;background:rgba(41,128,185,.95);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cair-badge{position:absolute;top:7px;right:7px;background:rgba(39,174,96,.95);color:#fff;padding:.17rem .55rem;border-radius:40px;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
-.cair-badge-inline{background:#27ae60;color:#fff;padding:.15rem .6rem;border-radius:40px;font-size:.66rem;font-weight:700;display:inline-flex;align-items:center;gap:3px}
 .nota-body{padding:.8rem 1rem .9rem;flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 .nota-toko{font-weight:700;color:#0b2b3d;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nota-meta{font-size:.7rem;color:#6a7e94;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -207,15 +205,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .transfer-note i{color:#2980b9;flex-shrink:0}
 .transfer-auto-applied{margin-left:auto;background:#27ae60;color:#fff;padding:.13rem .55rem;border-radius:40px;font-size:.62rem;font-weight:600;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 
-/* Detection info */
-.detection-info{background:#f0e6f9;color:#4a2160;padding:.55rem .85rem;border-radius:10px;font-size:.74rem;margin-top:.6rem;display:flex;align-items:center;gap:5px;border:1px solid #dcc6e8;flex-wrap:wrap}
-.transfer-detail-info{background:#e8f0f9;color:#1a4d7a;padding:.6rem .9rem;border-radius:10px;font-size:.78rem;margin-top:.6rem;border:1px solid #b8d4e8;overflow:hidden}
-.transfer-detail-info .t-row{display:flex;justify-content:space-between;padding:.18rem 0;gap:8px;min-width:0}
-.transfer-detail-info .t-row>span:first-child{overflow:hidden;text-overflow:ellipsis}
-.transfer-detail-info .t-row>span:last-child{flex-shrink:0}
-.transfer-detail-info .t-row.fee{color:#d35400;font-weight:600}
-.transfer-detail-info .t-row.total{border-top:1px dashed #b8d4e8;margin-top:.3rem;padding-top:.35rem;font-size:.95rem;font-weight:700;color:#1a4d7a}
-
 /* Items */
 .items-head{display:grid;grid-template-columns:1fr 64px 108px 108px 34px;gap:7px;font-size:.64rem;text-transform:uppercase;color:#6a7e94;font-weight:700;margin-top:.8rem;padding:0 3px}
 .item-row{display:grid;grid-template-columns:1fr 64px 108px 108px 34px;gap:7px;align-items:center;margin-top:5px}
@@ -266,17 +255,12 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
 .cair-preview-box.warn{background:#fff8e5;border-color:#f0ad4e}
 .cair-preview-box.err{background:#fdecea;border-color:#e74c3c}
 .cair-preview-title{font-weight:700;color:#1c5f4e;margin-bottom:.5rem;font-size:.85rem;display:flex;align-items:center;gap:5px}
-.cair-preview-box.warn .cair-preview-title{color:#a1581c}
-.cair-preview-box.err .cair-preview-title{color:#c0392b}
 .cair-preview-total{display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;color:#1c5f4e;border-top:2px dashed #cfdae6;margin-top:.4rem;padding-top:.5rem;gap:8px}
 .cair-preview-list{max-height:180px;overflow-y:auto;margin-top:.5rem;border-top:1px solid #d4ece4;padding-top:.4rem}
 .cair-preview-item{display:flex;justify-content:space-between;font-size:.74rem;color:#2a445a;padding:.22rem 0;border-bottom:1px dashed #e2ebf3;gap:6px}
 .cair-preview-item:last-child{border-bottom:none}
 .cair-preview-item .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .cair-preview-item .vl{flex-shrink:0;font-weight:600;color:#1c5f4e}
-.cair-info-row{display:flex;justify-content:space-between;font-size:.76rem;color:#2a445a;padding:.15rem 0;gap:8px}
-.cair-info-row>span:first-child{color:#6a7e94}
-.cair-info-row>span:last-child{font-weight:600;text-align:right;white-space:nowrap}
 
 /* RESPONSIVE */
 @media (max-width:1024px){
@@ -357,10 +341,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .transfer-detail .row.total{font-size:.95rem;padding-top:.45rem}
   .transfer-note{font-size:.64rem;padding:.4rem .6rem}
   .bank-badge{font-size:.62rem;padding:.13rem .55rem}
-  .detection-info{font-size:.7rem;padding:.5rem .75rem}
-  .transfer-detail-info{padding:.5rem .75rem;font-size:.72rem}
-  .transfer-detail-info .t-row{font-size:.74rem}
-  .transfer-detail-info .t-row.total{font-size:.88rem}
   .ringkasan{padding:.8rem .9rem;border-radius:12px}
   .ringkasan .baris{font-size:.78rem}
   .ringkasan .baris.total{font-size:.98rem}
@@ -383,7 +363,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
   .login-brand i{width:60px;height:60px;font-size:1.9rem}
   .login-brand h1{font-size:1.2rem}
   .btn-login{padding:.65rem;font-size:.85rem}
-  .readonly-banner{font-size:.72rem;padding:.55rem .8rem}
   .cair-summary-bar{font-size:.72rem;padding:.5rem .7rem}
   .cair-preview-list{max-height:140px}
   .cair-preview-total{font-size:.94rem}
@@ -459,11 +438,6 @@ body.not-logged-in .sidebar,body.not-logged-in .main-content{display:none!import
       <span class="user-admin-badge" id="headerAdminBadge" style="display:none;"><i class="fas fa-crown"></i> ADMIN</span>
       <button class="btn-logout" id="btnLogout" title="Keluar"><i class="fas fa-right-from-bracket"></i></button>
     </div>
-  </div>
-
-  <div class="readonly-banner" id="readonlyBanner" style="display:none;">
-    <i class="fas fa-eye"></i>
-    <span>Anda masuk sebagai <b>pengunjung</b>. Hanya dapat melihat dan mengunduh data. Upload, edit, hapus, dan cairkan hanya untuk admin.</span>
   </div>
 
   <!-- ======================= TAB NOTA ======================= -->
@@ -753,6 +727,7 @@ let editingId = null;
 let pendingFotoHD = '';
 let pendingFotoThumb = '';
 let currentDetailId = null;
+let currentDetailIsRiwayat = false;
 let detectedTotal = 0;
 let detectedItems = [];
 let lastOCR = null;
@@ -803,7 +778,8 @@ function getCairValue(n){
   const d=new Date(n.cairAt); if(!isNaN(d))return d.getTime();
   return 0;
 }
-function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function toLocalDateStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function todayStr(){return toLocalDateStr(new Date())}
 function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3000)}
 
@@ -811,8 +787,9 @@ function toast(msg,isErr){const t=$('toast');t.textContent=msg;t.classList.toggl
 function updateUIRole(){
   const admin = isAdmin();
 
+  // Banner pengunjung disembunyikan total
   const rb = $('readonlyBanner');
-  if(rb) rb.style.display = admin ? 'none' : 'flex';
+  if(rb) rb.style.display = 'none';
 
   const roleBadge = $('roleBadgeSidebar');
   if(roleBadge){
@@ -1442,7 +1419,7 @@ function applySortRiwayat(){
   else dataRiwayat.sort((a,b)=>getCairValue(b)-getCairValue(a));
 }
 
-/* ========== FILTER NOTA ========== */
+/* ========== FILTER ========== */
 function getFilteredNota(){
   const q=$('searchNota').value.toLowerCase().trim();
   const bln=$('filterBulanNota').value;
@@ -1455,6 +1432,32 @@ function getFilteredNota(){
     if(tglMulai&&tg&&tg<tglMulai)return false;
     if(tglAkhir&&tg&&tg>tglAkhir)return false;
     if((tglMulai||tglAkhir)&&!tg)return false;
+    return true;
+  });
+}
+function getFilteredRiwayat(){
+  const q=$('searchRiwayat').value.toLowerCase().trim();
+  const bln=$('filterBulanRiwayat').value;
+  const cm=$('filterCairMulai').value;
+  const ca=$('filterCairAkhir').value;
+  return dataRiwayat.filter(n=>{
+    if(q){
+      const hay=((n.toko||'')+' '+(n.catatan||'')+' '+(n.cairBatch||'')).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    if(bln){
+      let d;if(n.cairAt){if(typeof n.cairAt.toDate==='function')d=n.cairAt.toDate();else if(n.cairAt.seconds)d=new Date(n.cairAt.seconds*1000);else d=new Date(n.cairAt);}
+      if(!d||isNaN(d))return false;
+      const s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      if(s!==bln)return false;
+    }
+    if(cm||ca){
+      let d;if(n.cairAt){if(typeof n.cairAt.toDate==='function')d=n.cairAt.toDate();else if(n.cairAt.seconds)d=new Date(n.cairAt.seconds*1000);else d=new Date(n.cairAt);}
+      if(!d||isNaN(d))return false;
+      const s=toLocalDateStr(d);
+      if(cm&&s<cm)return false;
+      if(ca&&s>ca)return false;
+    }
     return true;
   });
 }
@@ -1473,7 +1476,7 @@ function renderStats(){
 function renderNotaGrid(){
   renderedNota=getFilteredNota();
   const grid=$('notaGrid');
-  const admin = isAdmin();
+  const admin=isAdmin();
   if(renderedNota.length===0){
     grid.innerHTML=`<div class="empty-state"><i class="fas fa-receipt"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota</div><div style="font-size:.82rem;">${admin?'Klik <b>Tambah Nota</b> &amp; unggah foto, atau atur filter tanggal.':'Belum ada data untuk ditampilkan.'}</div></div>`;
     return;
@@ -1487,343 +1490,422 @@ function renderNotaGrid(){
     const jmlItem=n.items?n.items.length:0;
     return `
       <div class="nota-card">
-        <div class="nota-thumb" data-open="${n.id}">${thumb}${autoBadge}${transferBadge}</div>
+        <div class="nota-thumb" data-detail="${n.id}">${thumb}${autoBadge}${transferBadge}</div>
         <div class="nota-body">
           <div class="nota-toko">${escapeHtml(n.toko||'Tanpa Nama')}</div>
-          <div class="nota-meta">
-            <span title="Waktu upload"><i class="far fa-clock"></i> ${escapeHtml(waktuUpload)}</span>
-            <span>·</span>
-            <span><i class="fas fa-box"></i> ${jmlItem} item</span>
-          </div>
+          <div class="nota-meta"><span title="Waktu upload"><i class="far fa-clock"></i> ${escapeHtml(waktuUpload)}</span></div>
+          <div class="nota-meta"><span><i class="far fa-calendar"></i> ${escapeHtml(formatTanggal(n.tanggal))}</span><span><i class="fas fa-list"></i> ${jmlItem} item</span></div>
           <div class="nota-total">${rupiah(n.total)}</div>
         </div>
         <div class="nota-actions">
           <button class="btn-mini detail" data-detail="${n.id}"><i class="fas fa-eye"></i> Detail</button>
-          <button class="btn-mini jpeg" data-dl-jpeg="${n.id}"><i class="fas fa-file-image"></i> Original</button>
-          <button class="btn-mini hd" data-dl-hd="${n.id}"><i class="fas fa-image"></i> HD</button>
-          ${admin?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button><button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i> Hapus</button>`:''}
+          ${admin?`<button class="btn-mini edit" data-edit="${n.id}"><i class="fas fa-pen"></i> Edit</button>`:''}
+          <button class="btn-mini hd" data-hd="${n.id}"><i class="fas fa-image"></i> JPEG HD</button>
+          <button class="btn-mini jpeg" data-jpeg="${n.id}"><i class="fas fa-file-image"></i> Original</button>
+          ${admin?`<button class="btn-mini hapus" data-hapus="${n.id}"><i class="fas fa-trash"></i> Hapus</button>`:''}
         </div>
       </div>`;
   }).join('');
+  bindNotaActions();
+}
+function bindNotaActions(){
+  const grid=$('notaGrid');
+  grid.querySelectorAll('[data-detail]').forEach(el=>el.addEventListener('click',()=>openDetailNota(el.getAttribute('data-detail'),false)));
+  grid.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();editNota(el.getAttribute('data-edit'))}));
+  grid.querySelectorAll('[data-hapus]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();hapusNota(el.getAttribute('data-hapus'))}));
+  grid.querySelectorAll('[data-hd]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const n=dataNota.find(x=>x.id===el.getAttribute('data-hd'));if(n)downloadFotoHD(n)}));
+  grid.querySelectorAll('[data-jpeg]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const n=dataNota.find(x=>x.id===el.getAttribute('data-jpeg'));if(n)downloadFotoOriginal(n)}));
+}
+function renderAll(){ renderStats(); renderNotaGrid(); }
+
+/* ========== RENDER RIWAYAT ========== */
+function renderRiwayatStats(){
+  const count=dataRiwayat.length;
+  const total=dataRiwayat.reduce((s,n)=>s+(Number(n.total)||0),0);
+  const batches=new Set(dataRiwayat.map(n=>n.cairBatch||'').filter(Boolean));
+  const now=new Date();const curMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const bulanIni=dataRiwayat.filter(n=>{
+    if(!n.cairAt)return false;
+    let d;if(typeof n.cairAt.toDate==='function')d=n.cairAt.toDate();else if(n.cairAt.seconds)d=new Date(n.cairAt.seconds*1000);else d=new Date(n.cairAt);
+    if(isNaN(d))return false;
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`===curMonth;
+  }).reduce((s,n)=>s+(Number(n.total)||0),0);
+  $('statRiwayatCount').textContent=count;
+  $('statRiwayatTotal').textContent=rupiah(total);
+  $('statRiwayatBatch').textContent=batches.size;
+  $('statRiwayatBulanIni').textContent=rupiah(bulanIni);
+  const bar=$('cairSummaryBar');
+  if(count>0){
+    bar.style.display='flex';
+    $('cairSummaryCount').textContent=count;
+    $('cairSummaryTotal').textContent=rupiah(total);
+    $('cairSummaryBatch').innerHTML=`<i class="fas fa-layer-group"></i> ${batches.size} batch`;
+  } else {
+    bar.style.display='none';
+  }
 }
 function renderRiwayatGrid(){
   renderedRiwayat=getFilteredRiwayat();
   const grid=$('riwayatGrid');
-  const admin = isAdmin();
+  const admin=isAdmin();
   if(renderedRiwayat.length===0){
-    grid.innerHTML=`<div class="empty-state"><i class="fas fa-clock-rotate-left"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada nota dicairkan</div><div style="font-size:.82rem;">${admin?'Gunakan tombol <b>Cairkan Nota</b> di menu Daftar Nota.':'Belum ada data untuk ditampilkan.'}</div></div>`;
+    grid.innerHTML=`<div class="empty-state"><i class="fas fa-clock-rotate-left"></i><div style="font-weight:600;color:#2a445a;margin-bottom:.3rem;">Belum ada riwayat</div><div style="font-size:.82rem;">Nota yang sudah dicairkan akan muncul di sini.</div></div>`;
     return;
   }
   grid.innerHTML=renderedRiwayat.map(n=>{
     const thumbSrc=n.fotoThumb||n.fotoUrl||'';
     const thumb=thumbSrc?`<img src="${thumbSrc}" alt="${escapeHtml(n.toko)}" loading="lazy" />`:`<i class="fas fa-receipt"></i>`;
-    const cairBadge=`<span class="cair-badge"><i class="fas fa-circle-check"></i> Cair</span>`;
-    const batchTag=n.cairBatch?`<span class="batch-tag"><i class="fas fa-layer-group"></i> ${escapeHtml(n.cairBatch)}</span>`:'';
-    const waktuCair=formatDateTimeFull(n.cairAt)||'-';
+    const cairDate=(()=>{
+      if(!n.cairAt)return '-';
+      let d;if(typeof n.cairAt.toDate==='function')d=n.cairAt.toDate();else if(n.cairAt.seconds)d=new Date(n.cairAt.seconds*1000);else d=new Date(n.cairAt);
+      if(isNaN(d))return '-';
+      return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    })();
     return `
       <div class="nota-card cair">
-        <div class="nota-thumb" data-detail-rw="${n.id}">${thumb}${cairBadge}</div>
+        <div class="nota-thumb" data-rdetail="${n.id}">${thumb}<span class="cair-badge"><i class="fas fa-check"></i> Cair</span></div>
         <div class="nota-body">
           <div class="nota-toko">${escapeHtml(n.toko||'Tanpa Nama')}</div>
-          <div class="nota-meta">
-            <span title="Waktu cair"><i class="fas fa-calendar-check"></i> ${escapeHtml(waktuCair)}</span>
-            ${batchTag}
-          </div>
+          <div class="nota-meta"><span><i class="far fa-calendar"></i> ${escapeHtml(formatTanggal(n.tanggal))}</span></div>
+          <div class="nota-meta"><span><i class="fas fa-money-bill-wave"></i> Cair: ${escapeHtml(cairDate)}</span></div>
+          ${n.cairBatch?`<div class="nota-meta"><span class="batch-tag"><i class="fas fa-layer-group"></i> ${escapeHtml(n.cairBatch)}</span></div>`:''}
           <div class="nota-total">${rupiah(n.total)}</div>
         </div>
         <div class="nota-actions">
-          <button class="btn-mini detail" data-detail-rw="${n.id}"><i class="fas fa-eye"></i> Detail</button>
-          <button class="btn-mini jpeg" data-dl-jpeg-rw="${n.id}"><i class="fas fa-file-image"></i> Original</button>
-          <button class="btn-mini hd" data-dl-hd-rw="${n.id}"><i class="fas fa-image"></i> HD</button>
-          ${admin?`<button class="btn-mini hapus" data-batal-cair="${n.id}"><i class="fas fa-rotate-left"></i> Batal Cair</button>`:''}
+          <button class="btn-mini detail" data-rdetail="${n.id}"><i class="fas fa-eye"></i> Detail</button>
+          <button class="btn-mini hd" data-rhd="${n.id}"><i class="fas fa-image"></i> JPEG HD</button>
+          <button class="btn-mini jpeg" data-rjpeg="${n.id}"><i class="fas fa-file-image"></i> Original</button>
+          ${admin?`<button class="btn-mini hapus" data-rbatal="${n.id}"><i class="fas fa-rotate-left"></i> Batal Cair</button>`:''}
         </div>
       </div>`;
   }).join('');
+  bindRiwayatActions();
 }
-function renderAll(){ renderStats(); renderNotaGrid(); }
+function bindRiwayatActions(){
+  const grid=$('riwayatGrid');
+  grid.querySelectorAll('[data-rdetail]').forEach(el=>el.addEventListener('click',()=>openDetailNota(el.getAttribute('data-rdetail'),true)));
+  grid.querySelectorAll('[data-rhd]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const n=dataRiwayat.find(x=>x.id===el.getAttribute('data-rhd'));if(n)downloadFotoHD(n)}));
+  grid.querySelectorAll('[data-rjpeg]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const n=dataRiwayat.find(x=>x.id===el.getAttribute('data-rjpeg'));if(n)downloadFotoOriginal(n)}));
+  grid.querySelectorAll('[data-rbatal]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();batalCair(el.getAttribute('data-rbatal'))}));
+}
 function renderRiwayatAll(){ renderRiwayatStats(); renderRiwayatGrid(); }
-function renderRiwayatStats(){
-  const count=dataRiwayat.length;
-  const total=dataRiwayat.reduce((s,n)=>s+(Number(n.total)||0),0);
-  const batches=new Set(dataRiwayat.map(n=>n.cairBatch).filter(Boolean));
-  const now=new Date();
-  const bulanIni=dataRiwayat.filter(n=>{
-    const d=n.cairAt&&typeof n.cairAt.toDate==='function'?n.cairAt.toDate():null;
-    return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-  }).reduce((s,n)=>s+(Number(n.total)||0),0);
-  if($('statRiwayatCount'))$('statRiwayatCount').textContent=count;
-  if($('statRiwayatTotal'))$('statRiwayatTotal').textContent=rupiah(total);
-  if($('statRiwayatBatch'))$('statRiwayatBatch').textContent=batches.size;
-  if($('statRiwayatBulanIni'))$('statRiwayatBulanIni').textContent=rupiah(bulanIni);
-  const bar=$('cairSummaryBar');
-  if(bar){
-    if(count>0){
-      bar.style.display='flex';
-      $('cairSummaryCount').textContent=count;
-      $('cairSummaryTotal').textContent=rupiah(total);
-      $('cairSummaryBatch').innerHTML=`<i class="fas fa-layer-group"></i> ${batches.size} batch`;
-    } else bar.style.display='none';
-  }
-}
-function getFilteredRiwayat(){
-  const q=($('searchRiwayat')?$('searchRiwayat').value.toLowerCase().trim():'');
-  const bln=($('filterBulanRiwayat')?$('filterBulanRiwayat').value:'');
-  const tglMulai=$('filterCairMulai')?$('filterCairMulai').value:'';
-  const tglAkhir=$('filterCairAkhir')?$('filterCairAkhir').value:'';
-  return dataRiwayat.filter(n=>{
-    if(q){const hay=((n.toko||'')+' '+(n.catatan||'')+' '+(n.cairBatch||'')).toLowerCase();if(!hay.includes(q))return false}
-    if(bln){
-      const d=n.cairAt&&typeof n.cairAt.toDate==='function'?n.cairAt.toDate():null;
-      if(!d)return false;
-      const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-      if(ym!==bln)return false;
-    }
-    const tg=n.tanggal||'';
-    if(tglMulai&&tg&&tg<tglMulai)return false;
-    if(tglAkhir&&tg&&tg>tglAkhir)return false;
-    return true;
-  });
-}
 
-/* ========== CLICK HANDLERS (delegasi) ========== */
-document.addEventListener('click',function(e){
-  const el=e.target.closest('[data-open],[data-detail],[data-dl-jpeg],[data-dl-hd],[data-edit],[data-hapus],[data-detail-rw],[data-dl-jpeg-rw],[data-dl-hd-rw],[data-batal-cair]');
-  if(!el)return;
-
-  function findById(id){ return dataNota.find(x=>x.id===id)||dataRiwayat.find(x=>x.id===id); }
-
-  if(el.dataset.open){ openDetail(el.dataset.open); return; }
-  if(el.dataset.detail){ openDetail(el.dataset.detail); return; }
-  if(el.dataset.detailRw){ openDetail(el.dataset.detailRw); return; }
-  if(el.dataset.dlJpeg){ const n=findById(el.dataset.dlJpeg); if(n)downloadFotoOriginal(n); return; }
-  if(el.dataset.dlJpegRw){ const n=findById(el.dataset.dlJpegRw); if(n)downloadFotoOriginal(n); return; }
-  if(el.dataset.dlHd){ const n=findById(el.dataset.dlHd); if(n)downloadFotoHD(n); return; }
-  if(el.dataset.dlHdRw){ const n=findById(el.dataset.dlHdRw); if(n)downloadFotoHD(n); return; }
-  if(el.dataset.edit){ if(requireAdmin()) openEdit(el.dataset.edit); return; }
-  if(el.dataset.hapus){ if(requireAdmin()) hapusNota(el.dataset.hapus); return; }
-  if(el.dataset.batalCair){ if(requireAdmin()) batalCair(el.dataset.batalCair); return; }
+/* ========== MODAL ========== */
+function openModal(id){ const m=$(id); if(m) m.classList.add('show'); }
+function closeModal(id){ const m=$(id); if(m) m.classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>closeModal(btn.getAttribute('data-close')));
+});
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('show'); });
 });
 
-/* ========== MODAL DETAIL ========== */
-function openDetail(id){
-  const n=dataNota.find(x=>x.id===id)||dataRiwayat.find(x=>x.id===id);
-  if(!n){toast('Data tidak ditemukan.',true);return}
-  currentDetailId=id;
-  const img=n.fotoHd||n.fotoUrl||'';
-  let itemsHtml='';
-  if(n.items&&n.items.length){
-    itemsHtml=`<table style="margin-top:.7rem;"><thead><tr><th>Barang</th><th>Qty</th><th style="text-align:right;">Harga</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>${n.items.map(it=>`<tr><td>${escapeHtml(it.nama||'')}</td><td>${it.qty||0}</td><td class="num">${rupiah(it.harga)}</td><td class="num">${rupiah((it.qty||0)*(it.harga||0))}</td></tr>`).join('')}</tbody></table>`;
-  }
-  const isTransfer=n.isTransfer?`<div class="transfer-detail-info"><div class="t-row"><span>Bank</span><span>${escapeHtml(n.bankName||'-')}</span></div><div class="t-row fee"><span>Biaya Admin</span><span>+ ${rupiah(n.fee||0)}</span></div></div>`:'';
-  $('detailNotaContent').innerHTML=`
-    <div class="receipt">
-      <div class="receipt-head"><h2><i class="fas fa-receipt" style="color:#1c5f4e;"></i> ${escapeHtml(n.toko||'Tanpa Nama')}</h2><div class="tgl">${formatTanggal(n.tanggal)}</div></div>
-      ${img?`<img class="receipt-img" src="${img}" alt="nota" />`:''}
-      ${isTransfer}
-      ${itemsHtml}
-      <div style="margin-top:.7rem;">
-        <div class="sum-row"><span>Subtotal</span><span>${rupiah(n.subtotal||0)}</span></div>
-        ${(n.diskon||0)>0?`<div class="sum-row"><span>Diskon</span><span>− ${rupiah(n.diskon)}</span></div>`:''}
-        ${(n.pajak||0)>0?`<div class="sum-row"><span>Pajak</span><span>${rupiah(n.pajak)}</span></div>`:''}
-        <div class="sum-row grand"><span>TOTAL</span><span>${rupiah(n.total)}</span></div>
-      </div>
-      ${n.catatan?`<div class="catatan"><i class="fas fa-note-sticky"></i> ${escapeHtml(n.catatan)}</div>`:''}
-      ${n.isCair?`<div class="cair-badge-inline" style="margin-top:.6rem;"><i class="fas fa-circle-check"></i> Sudah dicairkan ${n.cairBatch?'· '+escapeHtml(n.cairBatch):''}</div>`:''}
-    </div>`;
-  $('modalDetailNota').classList.add('show');
-}
-
-/* ========== SAVE / EDIT ========== */
-function openTambah(){
-  if(!requireAdmin())return;
-  editingId=null;pendingFotoHD='';pendingFotoThumb='';
-  detectedTotal=0;detectedItems=[];lastOCR=null;detectedTransfer={isTransfer:false,bankName:'',nominal:0,fee:0};
-  $('modalNotaTitle').textContent='Tambah Nota';
-  $('inpToko').value='';$('inpTglNota').value=todayStr();
-  $('inpDiskon').value=0;$('inpPajak').value=0;$('inpCatatan').value='';
-  $('itemsContainer').innerHTML='';tambahItemRow();
-  $('ocrResult').style.display='none';$('ocrProgress').style.display='none';
-  renderFotoPreview();hitungTotal();
-  $('modalNota').classList.add('show');
-}
-function openEdit(id){
-  const n=dataNota.find(x=>x.id===id);
-  if(!n){toast('Data tidak ditemukan.',true);return}
-  editingId=id;pendingFotoHD=n.fotoHd||n.fotoUrl||'';pendingFotoThumb=n.fotoThumb||'';
+function resetFormNota(){
+  editingId=null;
+  pendingFotoHD='';pendingFotoThumb='';
   detectedTotal=0;detectedItems=[];lastOCR=null;
-  $('modalNotaTitle').textContent='Edit Nota';
-  $('inpToko').value=n.toko||'';$('inpTglNota').value=n.tanggal||todayStr();
-  $('inpDiskon').value=n.diskon||0;$('inpPajak').value=n.pajakPersen||0;$('inpCatatan').value=n.catatan||'';
+  detectedTransfer={isTransfer:false,bankName:'',nominal:0,fee:0};
+  $('modalNotaTitle').textContent='Tambah Nota';
+  $('inpToko').value='';
+  $('inpTglNota').value=todayStr();
+  $('inpDiskon').value=0;
+  $('inpPajak').value=0;
+  $('inpCatatan').value='';
   $('itemsContainer').innerHTML='';
-  if(n.items&&n.items.length)n.items.forEach(it=>tambahItemRow(it));
-  else tambahItemRow({nama:'Total Sesuai Nota',qty:1,harga:n.total||0});
-  $('ocrResult').style.display='none';$('ocrProgress').style.display='none';
-  renderFotoPreview();hitungTotal();
-  $('modalNota').classList.add('show');
+  tambahItemRow();
+  $('ocrResult').style.display='none';
+  $('ocrProgress').style.display='none';
+  $('btnScanNota').style.display='none';
+  renderFotoPreview();
+  hitungTotal();
 }
-async function simpanNota(){
-  if(!requireAdmin())return;
-  const toko=$('inpToko').value.trim();
-  const tanggal=$('inpTglNota').value;
-  if(!toko){toast('Nama toko wajib diisi.',true);return}
-  if(!tanggal){toast('Tanggal wajib diisi.',true);return}
+function openTambahNota(){
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  resetFormNota();
+  openModal('modalNota');
+}
+function editNota(id){
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  const n=dataNota.find(x=>x.id===id);
+  if(!n){toast('Nota tidak ditemukan.',true);return;}
+  resetFormNota();
+  editingId=id;
+  $('modalNotaTitle').textContent='Edit Nota';
+  pendingFotoHD=n.fotoHd||n.fotoUrl||'';
+  pendingFotoThumb=n.fotoThumb||n.fotoUrl||'';
+  $('inpToko').value=n.toko||'';
+  $('inpTglNota').value=n.tanggal||todayStr();
+  $('inpDiskon').value=n.diskon||0;
+  $('inpPajak').value=n.pajakPersen||0;
+  $('inpCatatan').value=n.catatan||'';
+  $('itemsContainer').innerHTML='';
+  if(n.items&&n.items.length>0){ n.items.forEach(it=>tambahItemRow(it)); }
+  else { tambahItemRow(); }
+  renderFotoPreview();
+  if(pendingFotoHD)$('btnScanNota').style.display='flex';
+  hitungTotal();
+  openModal('modalNota');
+}
+async function saveNota(){
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  const toko=$('inpToko').value.trim()||'Tanpa Nama';
+  const tgl=$('inpTglNota').value||todayStr();
+  const catatan=$('inpCatatan').value.trim();
+  const diskon=parseFloat($('inpDiskon').value)||0;
+  const pajakPersen=parseFloat($('inpPajak').value)||0;
   const items=[];
   document.querySelectorAll('#itemsContainer .item-row').forEach(row=>{
     const nama=row.querySelector('.item-nama').value.trim();
     const qty=parseFloat(row.querySelector('.item-qty').value)||0;
     const harga=parseFloat(row.querySelector('.item-harga').value)||0;
-    if(nama&&qty>0&&harga>=0)items.push({nama,qty,harga});
+    if(nama&&qty>0&&harga>0)items.push({nama,qty,harga,subtotal:qty*harga});
   });
-  if(items.length===0){toast('Minimal 1 item valid.',true);return}
-  const subtotal=items.reduce((s,it)=>s+it.qty*it.harga,0);
-  const diskon=parseFloat($('inpDiskon').value)||0;
-  const pajakPersen=parseFloat($('inpPajak').value)||0;
-  const pajak=(subtotal-diskon)*pajakPersen/100;
-  const total=subtotal-diskon+pajak;
-  const btn=$('btnSimpanNota');btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Menyimpan...';
+  const subtotal=items.reduce((s,it)=>s+it.subtotal,0);
+  const dasar=Math.max(0,subtotal-diskon);
+  const pajak=dasar*pajakPersen/100;
+  const total=dasar+pajak;
+  if(!pendingFotoHD){toast('Foto nota wajib diunggah.',true);return;}
+  if(items.length===0){toast('Minimal 1 item dengan qty & harga.',true);return;}
+  const btn=$('btnSimpanNota');
+  btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Menyimpan...';
   try{
-    const data={
-      toko,tanggal,items,subtotal,diskon,pajak,pajakPersen,total,
-      catatan:$('inpCatatan').value.trim(),
-      fotoUrl:pendingFotoHD,fotoHd:pendingFotoHD,fotoThumb:pendingFotoThumb||pendingFotoHD,
-      isTransfer:detectedTransfer.isTransfer||false,
-      bankName:detectedTransfer.bankName||'',
-      fee:detectedTransfer.fee||0,
-      detectionStatus:lastOCR?'auto':'manual',
+    const isTransfer=detectedTransfer.isTransfer||(items.some(it=>/biaya\s*admin/i.test(it.nama)));
+    const bankName=detectedTransfer.bankName||'';
+    const payload={
+      toko, tanggal:tgl, catatan, items,
+      subtotal, diskon, pajakPersen, pajak, total,
+      fotoUrl:pendingFotoHD, fotoHd:pendingFotoHD, fotoThumb:pendingFotoThumb,
+      isTransfer, bankName,
+      detectionStatus:(lastOCR?'auto':'manual'),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
-    if(editingId){ await notaRef.doc(editingId).update(data); toast('Nota diperbarui.'); }
-    else{ data.createdAt=firebase.firestore.FieldValue.serverTimestamp(); data.isCair=false; await notaRef.add(data); toast('Nota disimpan.'); }
-    $('modalNota').classList.remove('show');
+    if(editingId){
+      await notaRef.doc(editingId).update(payload);
+      toast('Nota diperbarui.');
+    } else {
+      payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+      payload.isCair=false;
+      await notaRef.add(payload);
+      toast('Nota disimpan.');
+    }
+    closeModal('modalNota');
     await loadNota();
-  }catch(err){console.error(err);toast('Gagal simpan: '+err.message,true)}
-  finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-floppy-disk"></i> Simpan'}
+  }catch(err){
+    console.error(err);
+    toast('Gagal menyimpan: '+err.message,true);
+  }finally{
+    btn.disabled=false;btn.innerHTML='<i class="fas fa-floppy-disk"></i> Simpan';
+  }
 }
+
+/* ========== DETAIL ========== */
+function openDetailNota(id,isRiwayat){
+  const arr=isRiwayat?dataRiwayat:dataNota;
+  const n=arr.find(x=>x.id===id);
+  if(!n){toast('Nota tidak ditemukan.',true);return;}
+  currentDetailId=id; currentDetailIsRiwayat=!!isRiwayat;
+  const el=$('detailNotaContent');
+  const itemsHtml=(n.items&&n.items.length)?n.items.map(it=>`<tr><td>${escapeHtml(it.nama)}</td><td class="num">${it.qty}</td><td class="num">${rupiah(it.harga)}</td><td class="num">${rupiah(it.subtotal)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#6a7e94;">Tidak ada item</td></tr>';
+  const foto=n.fotoHd||n.fotoUrl||'';
+  el.innerHTML=`
+    <div class="receipt">
+      <div class="receipt-head">
+        <h2><i class="fas fa-receipt"></i> ${escapeHtml(n.toko||'Tanpa Nama')}</h2>
+        <div class="tgl">${escapeHtml(formatTanggal(n.tanggal))}</div>
+      </div>
+      ${foto?`<img class="receipt-img" src="${foto}" alt="Nota" />`:''}
+      <table>
+        <thead><tr><th>Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Harga</th><th style="text-align:right;">Subtotal</th></tr></thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+      <div style="margin-top:.8rem;">
+        <div class="sum-row"><span>Subtotal</span><span>${rupiah(n.subtotal)}</span></div>
+        ${n.diskon?`<div class="sum-row"><span>Diskon</span><span>− ${rupiah(n.diskon)}</span></div>`:''}
+        ${n.pajak?`<div class="sum-row"><span>Pajak (${n.pajakPersen||0}%)</span><span>${rupiah(n.pajak)}</span></div>`:''}
+        <div class="sum-row grand"><span>TOTAL</span><span>${rupiah(n.total)}</span></div>
+      </div>
+      ${n.catatan?`<div class="catatan"><b>Catatan:</b> ${escapeHtml(n.catatan)}</div>`:''}
+      ${n.isCair?`<div class="catatan" style="background:#e8f4f0;border-color:#5bc0a8;"><i class="fas fa-check-circle" style="color:#27ae60;"></i> Sudah dicairkan${n.cairBatch?` · Batch ${escapeHtml(n.cairBatch)}`:''}</div>`:''}
+    </div>`;
+  const btnEdit=$('btnDetailEdit'),btnHapus=$('btnDetailHapus');
+  if(btnEdit)btnEdit.style.display=(isAdmin()&&!isRiwayat)?'inline-flex':'none';
+  if(btnHapus)btnHapus.style.display=(isAdmin()&&!isRiwayat)?'inline-flex':'none';
+  openModal('modalDetailNota');
+}
+
+/* ========== HAPUS & BATAL CAIR ========== */
 async function hapusNota(id){
-  if(!requireAdmin())return;
-  if(!confirm('Hapus nota ini?'))return;
-  try{await notaRef.doc(id).delete();toast('Nota dihapus.');await loadNota()}
-  catch(err){toast('Gagal hapus: '+err.message,true)}
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  if(!confirm('Hapus nota ini permanen?'))return;
+  try{await notaRef.doc(id).delete();toast('Nota dihapus.');closeModal('modalDetailNota');await loadNota();}
+  catch(err){toast('Gagal hapus: '+err.message,true);}
 }
 async function batalCair(id){
-  if(!requireAdmin())return;
-  if(!confirm('Batalkan status cair dan kembalikan ke Daftar Nota?'))return;
-  try{await notaRef.doc(id).update({isCair:false,cairAt:null,cairBatch:null,cairCatatan:null});toast('Dikembalikan.');await loadNota()}
-  catch(err){toast('Gagal: '+err.message,true)}
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  if(!confirm('Batalkan pencairan nota ini? Akan kembali ke Daftar Nota.'))return;
+  try{
+    await notaRef.doc(id).update({
+      isCair:false,
+      cairAt:firebase.firestore.FieldValue.delete(),
+      cairBatch:firebase.firestore.FieldValue.delete(),
+      cairCatatan:firebase.firestore.FieldValue.delete()
+    });
+    toast('Dikembalikan ke Daftar Nota.');
+    await loadNota();
+  }catch(err){toast('Gagal: '+err.message,true);}
 }
 
 /* ========== CAIRKAN ========== */
-let cairPreviewList=[];
-function openCairkan(){
-  if(!requireAdmin())return;
-  $('cairTglMulai').value='';$('cairTglAkhir').value='';$('cairCatatan').value='';
-  $('cairPreview').innerHTML='';$('btnProsesCairkan').disabled=true;
-  $('modalCairkan').classList.add('show');
+function openCairkanModal(){
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  $('cairTglMulai').value='';
+  $('cairTglAkhir').value='';
+  $('cairCatatan').value='';
+  $('cairPreview').innerHTML='';
+  $('btnProsesCairkan').disabled=true;
+  openModal('modalCairkan');
 }
-function updateCairPreview(){
-  const mulai=$('cairTglMulai').value;
-  const akhir=$('cairTglAkhir').value;
-  cairPreviewList=dataNota.filter(n=>{
-    const t=n.tanggal||'';
-    if(!t)return false;
-    if(mulai&&t<mulai)return false;
-    if(akhir&&t>akhir)return false;
+function getNotaInRange(){
+  const cm=$('cairTglMulai').value;
+  const ca=$('cairTglAkhir').value;
+  if(!cm&&!ca)return [];
+  return dataNota.filter(n=>{
+    const tg=n.tanggal||'';
+    if(!tg)return false;
+    if(cm&&tg<cm)return false;
+    if(ca&&tg>ca)return false;
     return true;
   });
+}
+function updateCairPreview(){
+  const list=getNotaInRange();
   const box=$('cairPreview');
-  if(cairPreviewList.length===0){
-    box.innerHTML=`<div class="cair-preview-box warn"><div class="cair-preview-title"><i class="fas fa-triangle-exclamation"></i> Tidak ada nota</div><div style="font-size:.76rem;color:#a1581c;">Tidak ada nota dalam rentang tanggal tersebut.</div></div>`;
-    $('btnProsesCairkan').disabled=true;return;
+  const btn=$('btnProsesCairkan');
+  if(list.length===0){
+    box.innerHTML=`<div class="cair-preview-box warn"><div class="cair-preview-title"><i class="fas fa-triangle-exclamation"></i> Tidak ada nota</div>Tidak ada nota dalam rentang tanggal tersebut.</div>`;
+    btn.disabled=true;return;
   }
-  const total=cairPreviewList.reduce((s,n)=>s+(Number(n.total)||0),0);
+  const total=list.reduce((s,n)=>s+(Number(n.total)||0),0);
   box.innerHTML=`
     <div class="cair-preview-box">
-      <div class="cair-preview-title"><i class="fas fa-list-check"></i> Pratinjau (${cairPreviewList.length} nota)</div>
-      <div class="cair-preview-list">${cairPreviewList.map(n=>`<div class="cair-preview-item"><span class="nm">${escapeHtml(n.toko||'-')} · ${formatTanggal(n.tanggal)}</span><span class="vl">${rupiah(n.total)}</span></div>`).join('')}</div>
+      <div class="cair-preview-title"><i class="fas fa-list-check"></i> ${list.length} nota akan dicairkan</div>
+      <div class="cair-preview-list">${list.map(n=>`<div class="cair-preview-item"><span class="nm">${escapeHtml(n.toko||'Tanpa Nama')} (${escapeHtml(n.tanggal||'-')})</span><span class="vl">${rupiah(n.total)}</span></div>`).join('')}</div>
       <div class="cair-preview-total"><span>TOTAL</span><span>${rupiah(total)}</span></div>
     </div>`;
-  $('btnProsesCairkan').disabled=false;
+  btn.disabled=false;
 }
 async function prosesCairkan(){
-  if(!requireAdmin())return;
-  if(cairPreviewList.length===0)return;
-  if(!confirm(`Proses cairkan ${cairPreviewList.length} nota?`))return;
-  const btn=$('btnProsesCairkan');btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Memproses...';
-  const batch='BATCH-'+Date.now();
+  if(!isAdmin()){toast('Hanya admin.',true);return;}
+  const list=getNotaInRange();
+  if(list.length===0){toast('Tidak ada nota.',true);return;}
+  if(!confirm(`Cairkan ${list.length} nota?`))return;
+  const btn=$('btnProsesCairkan');
+  btn.disabled=true;btn.innerHTML='<span class="loading-spinner"></span> Memproses...';
+  const batch='B'+Date.now();
+  const catatan=$('cairCatatan').value.trim();
   try{
-    const batchObj=db.batch();
-    cairPreviewList.forEach(n=>{batchObj.update(notaRef.doc(n.id),{isCair:true,cairAt:firebase.firestore.FieldValue.serverTimestamp(),cairBatch:batch,cairCatatan:$('cairCatatan').value.trim()})});
-    await batchObj.commit();
-    toast(`${cairPreviewList.length} nota dicairkan.`);
-    $('modalCairkan').classList.remove('show');
+    for(const n of list){
+      await notaRef.doc(n.id).update({
+        isCair:true,
+        cairAt:firebase.firestore.FieldValue.serverTimestamp(),
+        cairBatch:batch,
+        cairCatatan:catatan||''
+      });
+    }
+    toast(`${list.length} nota dicairkan.`);
+    closeModal('modalCairkan');
     await loadNota();
-    switchTab('tab-riwayat');
-  }catch(err){console.error(err);toast('Gagal: '+err.message,true)}
-  finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-check"></i> Proses Cairkan'}
+  }catch(err){toast('Gagal: '+err.message,true);}
+  finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-check"></i> Proses Cairkan';}
 }
 
-/* ========== TABS ========== */
-function switchTab(tab){
-  currentTab=tab;
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));
-  document.querySelectorAll('.menu-item').forEach(m=>m.classList.toggle('active',m.dataset.tab===tab));
-  const titles={ 'tab-nota':['fa-file-invoice','Daftar Nota'], 'tab-riwayat':['fa-clock-rotate-left','Riwayat Nota'], 'tab-tentang':['fa-circle-info','Panduan'] };
-  const t=titles[tab]||titles['tab-nota'];
-  document.querySelector('.page-title').innerHTML=`<i class="fas ${t[0]}"></i> ${t[1]}`;
-  document.querySelector('.sidebar').classList.remove('open');
-  document.querySelector('.sidebar-overlay').classList.remove('show');
+/* ========== EXCEL ========== */
+function exportExcel(list,filename){
+  if(typeof XLSX==='undefined'){toast('Library Excel belum termuat.',true);return;}
+  if(list.length===0){toast('Tidak ada data.',true);return;}
+  const rows=list.map(n=>({
+    'Tanggal':n.tanggal||'',
+    'Toko':n.toko||'',
+    'Total':Number(n.total)||0,
+    'Jumlah Item':(n.items||[]).length,
+    'Bank':n.bankName||'',
+    'Cair':n.isCair?'Ya':'Tidak',
+    'Catatan':n.catatan||''
+  }));
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Nota');
+  XLSX.writeFile(wb,filename);
 }
-document.querySelectorAll('.menu-item').forEach(m=>m.addEventListener('click',()=>switchTab(m.dataset.tab)));
 
-/* ========== MISC LISTENERS ========== */
-$('hamburgerBtn').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('sidebarOverlay').classList.toggle('show')});
-$('sidebarOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('show')});
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.close;if(id)$(id).classList.remove('show')}));
-document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')}));
+/* ========== TAB SWITCH ========== */
+document.querySelectorAll('.menu-item[data-tab]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const tab=btn.getAttribute('data-tab');
+    currentTab=tab;
+    document.querySelectorAll('.menu-item[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));
+    const titles={'tab-nota':'Daftar Nota','tab-riwayat':'Riwayat Nota','tab-tentang':'Panduan'};
+    const icons={'tab-nota':'fa-file-invoice','tab-riwayat':'fa-clock-rotate-left','tab-tentang':'fa-circle-info'};
+    document.querySelector('.page-title').innerHTML=`<i class="fas ${icons[tab]||'fa-file-invoice'}"></i> ${titles[tab]||''}`;
+    $('sidebar').classList.remove('open');
+    $('sidebarOverlay').classList.remove('show');
+  });
+});
 
-$('searchNota').addEventListener('input',renderNotaGrid);
-$('filterBulanNota').addEventListener('change',renderNotaGrid);
-$('filterTglMulai').addEventListener('change',renderNotaGrid);
-$('filterTglAkhir').addEventListener('change',renderNotaGrid);
+/* ========== SIDEBAR ========== */
+$('hamburgerBtn').addEventListener('click',()=>{
+  $('sidebar').classList.toggle('open');
+  $('sidebarOverlay').classList.toggle('show');
+});
+$('sidebarOverlay').addEventListener('click',()=>{
+  $('sidebar').classList.remove('open');
+  $('sidebarOverlay').classList.remove('show');
+});
+
+/* ========== FILTER EVENT ========== */
+['searchNota','filterBulanNota','filterTglMulai','filterTglAkhir'].forEach(id=>{
+  const el=$(id);if(el)el.addEventListener('input',()=>renderNotaGrid());
+});
 $('sortNota').addEventListener('change',()=>{applySort();renderNotaGrid()});
-$('btnClearTanggal').addEventListener('click',()=>{$('filterTglMulai').value='';$('filterTglAkhir').value='';renderNotaGrid()});
-
-$('searchRiwayat').addEventListener('input',renderRiwayatGrid);
-$('filterBulanRiwayat').addEventListener('change',renderRiwayatGrid);
-$('filterCairMulai').addEventListener('change',renderRiwayatGrid);
-$('filterCairAkhir').addEventListener('change',renderRiwayatGrid);
+$('btnClearTanggal').addEventListener('click',()=>{
+  $('filterTglMulai').value='';
+  $('filterTglAkhir').value='';
+  renderNotaGrid();
+});
+['searchRiwayat','filterBulanRiwayat','filterCairMulai','filterCairAkhir'].forEach(id=>{
+  const el=$(id);if(el)el.addEventListener('input',()=>renderRiwayatGrid());
+});
 $('sortRiwayat').addEventListener('change',()=>{applySortRiwayat();renderRiwayatGrid()});
-$('btnClearCair').addEventListener('click',()=>{$('filterCairMulai').value='';$('filterCairAkhir').value='';renderRiwayatGrid()});
+$('btnClearCair').addEventListener('click',()=>{
+  $('filterCairMulai').value='';
+  $('filterCairAkhir').value='';
+  renderRiwayatGrid();
+});
 
-$('btnTambahNota').addEventListener('click',openTambah);
-$('btnSimpanNota').addEventListener('click',simpanNota);
-$('btnCairkanNota').addEventListener('click',openCairkan);
+/* ========== ACTION BUTTONS ========== */
+$('btnTambahNota').addEventListener('click',openTambahNota);
+$('btnCairkanNota').addEventListener('click',openCairkanModal);
+$('btnSimpanNota').addEventListener('click',saveNota);
+$('btnProsesCairkan').addEventListener('click',prosesCairkan);
+$('btnExportExcel').addEventListener('click',()=>exportExcel(getFilteredNota(),'Nota_'+todayStr()+'.xlsx'));
+$('btnExportExcelRiwayat').addEventListener('click',()=>exportExcel(getFilteredRiwayat(),'Riwayat_'+todayStr()+'.xlsx'));
+$('btnDownloadAllJpeg').addEventListener('click',()=>downloadAllJpegHD(getFilteredNota(),'Nota_HD_'+todayStr()+'.zip'));
+$('btnDownloadAllJpegRiwayat').addEventListener('click',()=>downloadAllJpegHD(getFilteredRiwayat(),'Riwayat_HD_'+todayStr()+'.zip'));
+
+$('btnDetailHD').addEventListener('click',()=>{
+  const n=dataNota.find(x=>x.id===currentDetailId)||dataRiwayat.find(x=>x.id===currentDetailId);
+  if(n)downloadFotoHD(n);
+});
+$('btnDetailJpeg').addEventListener('click',()=>{
+  const n=dataNota.find(x=>x.id===currentDetailId)||dataRiwayat.find(x=>x.id===currentDetailId);
+  if(n)downloadFotoOriginal(n);
+});
+$('btnDetailEdit').addEventListener('click',()=>{closeModal('modalDetailNota');editNota(currentDetailId)});
+$('btnDetailHapus').addEventListener('click',()=>hapusNota(currentDetailId));
+
 $('cairTglMulai').addEventListener('change',updateCairPreview);
 $('cairTglAkhir').addEventListener('change',updateCairPreview);
-$('btnProsesCairkan').addEventListener('click',prosesCairkan);
-
-$('btnExportExcel').addEventListener('click',()=>{
-  const rows=renderedNota.map((n,i)=>({No:i+1,Toko:n.toko,Tanggal:n.tanggal,Total:n.total,Transfer:n.isTransfer?'Ya':'Tidak',Bank:n.bankName||'',Catatan:n.catatan||''}));
-  if(rows.length===0){toast('Tidak ada data.',true);return}
-  const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Nota');XLSX.writeFile(wb,'Nota_'+todayStr()+'.xlsx');
-});
-$('btnExportExcelRiwayat').addEventListener('click',()=>{
-  const rows=renderedRiwayat.map((n,i)=>({No:i+1,Toko:n.toko,Tanggal:n.tanggal,Total:n.total,Batch:n.cairBatch||'',Catatan:n.catatan||''}));
-  if(rows.length===0){toast('Tidak ada data.',true);return}
-  const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Riwayat');XLSX.writeFile(wb,'Riwayat_'+todayStr()+'.xlsx');
-});
-$('btnDownloadAllJpeg').addEventListener('click',()=>downloadAllJpegHD(renderedNota,'Nota_HD_'+todayStr()+'.zip'));
-$('btnDownloadAllJpegRiwayat').addEventListener('click',()=>downloadAllJpegHD(renderedRiwayat,'Riwayat_HD_'+todayStr()+'.zip'));
-
-$('btnDetailHD').addEventListener('click',()=>{const n=dataNota.find(x=>x.id===currentDetailId)||dataRiwayat.find(x=>x.id===currentDetailId);if(n)downloadFotoHD(n)});
-$('btnDetailJpeg').addEventListener('click',()=>{const n=dataNota.find(x=>x.id===currentDetailId)||dataRiwayat.find(x=>x.id===currentDetailId);if(n)downloadFotoOriginal(n)});
-$('btnDetailEdit').addEventListener('click',()=>{if(requireAdmin()&&currentDetailId){$('modalDetailNota').classList.remove('show');openEdit(currentDetailId)}});
-$('btnDetailHapus').addEventListener('click',()=>{if(requireAdmin()&&currentDetailId){$('modalDetailNota').classList.remove('show');hapusNota(currentDetailId)}});
-
-/* Expose needed funcs */
-window.openDetail=openDetail;
 </script>
 </body>
 </html>
